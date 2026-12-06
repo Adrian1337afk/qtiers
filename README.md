@@ -41,12 +41,15 @@ When you hit a player, a small box shows their tiers on every site for 10 second
 
 ![Opponent HUD](docs/opponent-hud.png)
 
-Press **Move** next to "Opponent HUD" in the settings to drag the box anywhere on the screen. It stays in the same spot on any resolution or GUI scale.
+On the **Opponent HUD** settings page you can change its scale, background, border and text, and press **Move** to drag the box anywhere on the screen. It stays in the same spot on any resolution or GUI scale.
 
-![Moving the opponent HUD](docs/move-hud.png)
+<p>
+  <img src="docs/hud-settings.png" width="49%" alt="Opponent HUD settings">
+  <img src="docs/move-hud.png" width="49%" alt="Moving the opponent HUD">
+</p>
 
 ### Player profiles
-`/qtiers <player>` opens a profile with a full-body skin render and every tier, peak, point total, rank and region from all six sites, plus a button to open the player's NameMC page. To open a profile you can also:
+`/qtiers <player>` opens a profile with a full-body skin render and every tier, point total, rank and region from all seven sites. Each gamemode shows as its icon with the tier under it; hover it for the gamemode name and peak, plus a button to open the player's NameMC page. To open a profile you can also:
 - press **H** for the player nearest to you,
 - click a player's name in chat,
 - type a name into the search box on the profile or settings screen and press Enter.
@@ -57,7 +60,7 @@ Press **Move** next to "Opponent HUD" in the settings to drag the box anywhere o
 ![Online players](docs/online-players.png)
 
 ### Leaderboards
-`/qtiers top` shows the top players of **MCTiers**, **PvPTiers**, **SubTiers** or **TierMC**, overall or for one gamemode. Click a name to open their profile. PVPHQ and MCPVP have no public leaderboard, so they aren't included.
+`/qtiers top` shows the top players of **MCTiers**, **PvPTiers**, **SubTiers** or **TierMC**, overall or for one gamemode, and the top 50 of each **Minemen** Modern ladder with their rating. Click a name to open their profile. PVPHQ and MCPVP have no public leaderboard, so they aren't included.
 
 ![MCTiers overall leaderboard](docs/leaderboard.png)
 
@@ -67,24 +70,26 @@ Press **Move** next to "Opponent HUD" in the settings to drag the box anywhere o
 ![qdran vs Reflex50](docs/compare.png)
 
 ### Settings
-Open the settings with `/qtiers`, a keybind, or the Configure button in [Mod Menu](https://modrinth.com/mod/modmenu). The **Tiers** button opens a page where you choose each site's position and gamemode, and when to show the highest tier.
+Open the settings with `/qtiers`, a keybind, or the Configure button in [Mod Menu](https://modrinth.com/mod/modmenu). The settings window has a page for each part of the mod:
+
+| Page | What's on it |
+|---|---|
+| General | Turn QTiers, nametags, the tab list, your own name in F5 and clickable chat names on or off; refresh tiers; open online players and leaderboards |
+| Tier lists | Each site's position (left, right or off) and gamemode, when to fall back to the highest tier, and whether to show retired tiers |
+| Nametags | Gamemode icons, site labels (MCT / PVP / SUB / MC / HQ / TMC / MMT), bold tiers, `[HT3]` brackets, the separator and its color, and nametag height, with a live preview |
+| Opponent HUD | On or off, position, scale, background opacity, border, accent title, text shadow and gamemode names, with a live preview |
+| Theme | Dark, Midnight or Light style, 10 accent colors and corner roundness |
+
+You can also search for a player from the top of the window.
 
 <p>
-  <img src="docs/settings.png" width="49%" alt="QTiers settings">
-  <img src="docs/tiers.png" width="49%" alt="Tiers page: position and gamemode per site">
+  <img src="docs/settings.png" width="49%" alt="General settings">
+  <img src="docs/tiers.png" width="49%" alt="Tier lists page: position and gamemode per site">
 </p>
-
-| Setting | What it does |
-|---|---|
-| Enabled | Turns QTiers on or off |
-| Gamemode icons | Shows the gamemode icon in front of each tier |
-| Nametags / Tab list | Where tiers are shown |
-| Site labels | Adds MCT / PVP / SUB / MC / HQ / TMC / MMT in front of each tier |
-| Colored separator | The `\|` next to the name takes the tier's color |
-| Show retired | Includes retired tiers |
-| Own name in F5 | Shows your own nametag in third person |
-| Opponent HUD | Shows the tiers of the last player you hit; **Move** places it |
-| Clickable chat names | Clicking a name in chat opens that player's profile |
+<p>
+  <img src="docs/nametags.png" width="49%" alt="Nametags page with a live preview">
+  <img src="docs/theme.png" width="49%" alt="Theme page">
+</p>
 
 ## Commands
 | Command | What it does |
@@ -135,7 +140,7 @@ One jar per Minecraft version ends up in `build/libs/`. Shared code (APIs, parse
 If you like QTiers, you can support its development on [GoFundMe](https://gofund.me/a3efe3c0c).
 
 ## Credits
-- **Tier data:** the [MCTiers](https://mctiers.net/docs/v2), [PvPTiers](https://pvptiers.com), [SubTiers](https://subtiers.net), [PVPHQ](https://pvphq.com) and [TierMC](https://tiermc.com/api.html) APIs, and public [MCPVP](https://www.mcpvp.com) profile pages (MCPVP has no API).
+- **Tier data:** the [MCTiers](https://mctiers.net/docs/v2), [PvPTiers](https://pvptiers.com), [SubTiers](https://subtiers.net), [PVPHQ](https://pvphq.com) and [TierMC](https://tiermc.com/api.html) APIs, and public [MCPVP](https://www.mcpvp.com) and [Minemen Club](https://minemen.club) pages (neither has an API).
 - **Gamemode icons:** each tier list's own website. They belong to those sites.
 - **Tier colors:** mcpvp.com.
 - **Skin renders:** [Visage](https://visage.surgeplay.com), with [mc-heads](https://mc-heads.net) as the fallback.
