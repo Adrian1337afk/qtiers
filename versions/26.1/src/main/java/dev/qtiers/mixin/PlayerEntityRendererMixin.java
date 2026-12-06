@@ -13,9 +13,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(AvatarRenderer.class)
 public abstract class PlayerEntityRendererMixin {
-    /** How far player nametags are raised above vanilla's spot, in blocks. */
-    private static final double NAMETAG_RAISE = 0.2;
-
     /** Shows your own nametag (with tiers) in third person (F5), like WhoAmI. Vanilla hides it for the camera entity. */
     @ModifyReturnValue(method = "shouldShowName(Lnet/minecraft/world/entity/Avatar;D)Z", at = @At("RETURN"))
     private boolean qtiers$showOwnName(boolean original, Avatar entity, double distanceToCameraSq) {
@@ -32,8 +29,9 @@ public abstract class PlayerEntityRendererMixin {
     @Inject(method = "extractRenderState(Lnet/minecraft/world/entity/Avatar;Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;F)V",
             at = @At("TAIL"))
     private void qtiers$raiseNametag(Avatar entity, AvatarRenderState state, float partialTicks, CallbackInfo ci) {
-        if (state.nameTagAttachment != null && QTiersConfig.get().enabled) {
-            state.nameTagAttachment = state.nameTagAttachment.add(0, NAMETAG_RAISE, 0);
+        QTiersConfig config = QTiersConfig.get();
+        if (state.nameTagAttachment != null && config.enabled && config.nametagHeight > 0) {
+            state.nameTagAttachment = state.nameTagAttachment.add(0, config.nametagHeight, 0);
         }
     }
 }

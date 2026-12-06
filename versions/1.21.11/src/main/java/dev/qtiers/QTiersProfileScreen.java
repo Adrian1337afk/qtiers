@@ -168,7 +168,7 @@ public class QTiersProfileScreen extends Screen {
         renderSkin(context, width / 2 - skinH / 2, top, skinH, skinH);
 
         TierSource[] sources = TierSource.values();
-        int cols = Math.min(3, sources.length);
+        int cols = sources.length > 6 ? 4 : Math.min(3, sources.length);
         int rows = (sources.length + cols - 1) / cols;
         int gridY = top + skinH + 6;
         int cellW = (width - 24) / cols;

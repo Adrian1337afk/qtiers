@@ -93,6 +93,7 @@ public final class QTiersConfig {
         map.put(TierSource.MCPVP, new SiteSettings(Position.RIGHT));
         map.put(TierSource.PVPHQ, new SiteSettings(Position.RIGHT));
         map.put(TierSource.TIERMC, new SiteSettings(Position.RIGHT));
+        map.put(TierSource.MINEMEN, new SiteSettings(Position.RIGHT));
         return map;
     }
 

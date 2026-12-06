@@ -61,6 +61,7 @@ public class QTiers implements ClientModInitializer {
         CYCLE_KEYS.put(TierSource.MCPVP, key("cycle_mcpvp", GLFW.GLFW_KEY_UNKNOWN));
         CYCLE_KEYS.put(TierSource.PVPHQ, key("cycle_pvphq", GLFW.GLFW_KEY_UNKNOWN));
         CYCLE_KEYS.put(TierSource.TIERMC, key("cycle_tiermc", GLFW.GLFW_KEY_UNKNOWN));
+        CYCLE_KEYS.put(TierSource.MINEMEN, key("cycle_minemen", GLFW.GLFW_KEY_UNKNOWN));
         toggleKey = key("toggle", GLFW.GLFW_KEY_UNKNOWN);
         nearestKey = key("nearest", GLFW.GLFW_KEY_H);
         configKey = key("config", GLFW.GLFW_KEY_UNKNOWN);

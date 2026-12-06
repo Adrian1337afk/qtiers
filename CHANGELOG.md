@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.6.3 (2026-12-06)
+
+### Added
+- **Minemen Club (MMT):** tiers from minemen.club's Modern practice ladders (12 gamemodes), on nametags, the tab list, profiles, the online players list and the opponent HUD. Minemen has no public API, so QTiers reads the player's Modern practice page. It has its own cycle keybind and settings on the Tier lists page.
+- **Minemen leaderboards:** `/qtiers top` shows the top 50 of each Minemen Modern ladder with tier and rating.
+
+### Changed
+- **New UI on every version.** The settings window with its sidebar pages, the theme (style, accent color, roundness), the Tiers-style profile screen, the themed online players, leaderboard, compare and HUD-move screens, and the opponent HUD and nametag styling options are now on 1.21.4, 1.21.8, 26.1, 26.2 and 26.3 too, not just 1.21.11.
+
 ## 1.6.2 (2026-11-23)
 
 ### Changed

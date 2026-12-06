@@ -43,6 +43,8 @@ public final class GameModes {
             mode("spear", "Spear", 0x9FB8C8),
             mode("spear_mace", "Spear", 0x9FB8C8),
             mode("shield", "Shield", 0xB08D57),
+            mode("shieldless_uhc", "Shieldless UHC", 0xD46A6A),
+            mode("diamond_pot", "Dia Pot", 0xFF6B6B),
             mode("early_game", "Early Game", 0x7FD36B),
             mode("late_game", "Late Game", 0xE0A040),
             mode("end_game", "End Game", 0xB070E0),
@@ -59,7 +61,9 @@ public final class GameModes {
                     "spear", "diamond_smp", "netherite_pot", "creeper", "cart", "bow", "smp", "crystal", "uhc"),
             TierSource.PVPHQ, List.of("sword", "axe", "mace", "spear_mace", "uhc", "netherite_pot", "pot", "smp",
                     "diamond_smp", "vanilla", "cart"),
-            TierSource.TIERMC, List.of("vanilla", "sword", "mace", "uhc", "potion", "nethpot", "axe", "smp"));
+            TierSource.TIERMC, List.of("vanilla", "sword", "mace", "uhc", "potion", "nethpot", "axe", "smp"),
+            TierSource.MINEMEN, List.of("spear_mace", "diamond_smp", "sword", "mace", "crystal", "cart", "uhc",
+                    "netherite_pot", "smp", "shieldless_uhc", "axe", "diamond_pot"));
 
     private GameModes() {}
 

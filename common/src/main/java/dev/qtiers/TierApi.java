@@ -88,7 +88,12 @@ public final class TierApi {
             Optional<TierProfile> stale = entry == null ? Optional.empty() : entry.profile();
             long staleFetchedAt = entry == null ? 0 : entry.fetchedAt();
             perSource.put(source, new Entry(stale, Long.MAX_VALUE, true, staleFetchedAt));
-            fetch(source, source.urlFor(uuid)).whenComplete((result, err) -> {
+            CompletableFuture<Optional<TierProfile>> lookup = source.nameOnly()
+                    ? nameOf(uuid).thenCompose(name -> name.isEmpty()
+                            ? CompletableFuture.completedFuture(Optional.<TierProfile>empty())
+                            : fetch(source, source.urlFor(URLEncoder.encode(name.get(), StandardCharsets.UTF_8))))
+                    : fetch(source, source.urlFor(uuid));
+            lookup.whenComplete((result, err) -> {
                 long done = System.currentTimeMillis();
                 if (err != null) {
                     perSource.put(source, new Entry(stale, done + ERROR_TTL_MS, false, staleFetchedAt));
@@ -195,6 +200,22 @@ public final class TierApi {
         }
     }
 
+    private static final Map<UUID, String> NAMES = new ConcurrentHashMap<>();
+
+    /** A player's current name from Mojang (remembered for the session); empty if the uuid is unknown. */
+    private static CompletableFuture<Optional<String>> nameOf(UUID uuid) {
+        String known = NAMES.get(uuid);
+        if (known != null) return CompletableFuture.completedFuture(Optional.of(known));
+        String url = "https://sessionserver.mojang.com/session/minecraft/profile/" + uuid.toString().replace("-", "");
+        return HTTP.sendAsync(request(url), HttpResponse.BodyHandlers.ofString()).thenApply(response -> {
+            if (response.statusCode() == 204 || response.statusCode() == 404) return Optional.<String>empty();
+            if (response.statusCode() != 200) throw new IllegalStateException("HTTP " + response.statusCode() + " from " + url);
+            String name = JsonParser.parseString(response.body()).getAsJsonObject().get("name").getAsString();
+            NAMES.put(uuid, name);
+            return Optional.of(name);
+        });
+    }
+
     /** Resolves a player's name to [uuid, correctly-cased name] via Mojang; empty if unknown. */
     public static CompletableFuture<Optional<String[]>> resolvePlayer(String playerName) {
         String url = "https://api.mojang.com/users/profiles/minecraft/" + URLEncoder.encode(playerName, StandardCharsets.UTF_8);
@@ -234,7 +255,7 @@ public final class TierApi {
         HttpRequest request = HttpRequest.newBuilder(URI.create(url))
                 .timeout(Duration.ofSeconds(10))
                 .header("User-Agent", "QTiers-Fabric-Mod/1.0")
-                .header("Accept", source == TierSource.MCPVP ? "text/html" : "application/json")
+                .header("Accept", source == TierSource.MCPVP || source == TierSource.MINEMEN ? "text/html" : "application/json")
                 .GET()
                 .build();
         return HTTP.sendAsync(request, HttpResponse.BodyHandlers.ofString())

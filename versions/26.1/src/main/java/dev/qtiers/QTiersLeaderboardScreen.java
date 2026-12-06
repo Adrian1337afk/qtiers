@@ -2,7 +2,6 @@ package dev.qtiers;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.Nullable;
 
@@ -29,28 +28,26 @@ public class QTiersLeaderboardScreen extends QTiersListScreen {
 
     @Override
     protected int listTop() {
-        return 62;
+        return 64;
     }
 
     @Override
     protected void init() {
         super.init();
         int left = width / 2 - 152;
-        addRenderableWidget(CycleButton.<TierSource>builder(
-                        s -> Component.literal(s.displayName).withStyle(st -> st.withColor(s.color)), site)
-                .withValues(Leaderboards.SITES)
-                .create(left, 24, 150, 20, Component.literal("Site"), (b, v) -> {
-                    site = v;
-                    mode = Leaderboards.OVERALL;
-                    rebuildWidgets();
-                    load();
-                }));
-        addRenderableWidget(CycleButton.<String>builder(this::modeName, mode)
-                .withValues(Leaderboards.modesFor(site))
-                .create(left + 154, 24, 150, 20, Component.literal("Mode"), (b, v) -> {
-                    mode = v;
-                    load();
-                }));
+        addRenderableWidget(Ui.button(left, 26, 150, 20, "", b -> {
+            List<TierSource> sites = Leaderboards.SITES;
+            site = sites.get((sites.indexOf(site) + 1) % sites.size());
+            mode = Leaderboards.modesFor(site).getFirst();
+            rebuildWidgets();
+            load();
+        })).setMessage(Component.literal("Site: ").append(Component.literal(site.displayName).withStyle(st -> st.withColor(site.color))));
+        addRenderableWidget(Ui.button(left + 154, 26, 150, 20, "", b -> {
+            List<String> modes = Leaderboards.modesFor(site);
+            mode = modes.get((modes.indexOf(mode) + 1) % modes.size());
+            b.setMessage(Component.literal("Mode: ").append(modeName(mode)));
+            load();
+        })).setMessage(Component.literal("Mode: ").append(modeName(mode)));
         if (rows.isEmpty() && request == 0) load();
     }
 
@@ -89,19 +86,19 @@ public class QTiersLeaderboardScreen extends QTiersListScreen {
     protected void renderRow(GuiGraphicsExtractor context, int index, int x, int y, int width, boolean hovered) {
         Leaderboards.Row row = rows.get(index);
         boolean overall = Leaderboards.OVERALL.equals(mode);
-        context.text(font, Component.literal((index + 1) + "."), x, y, 0xFF888888);
+        Ui.text(context, Component.literal((index + 1) + "."), x, y, mutedColor());
         int nameX = x + 28;
         if (!overall) {
             // Gamemode boards: tier label in front of the name, like a tier list
-            context.text(font, Component.empty()
+            Ui.text(context, Component.empty()
                     .append(ModeTexts.icon(site, mode))
-                    .append(Component.literal(row.label()).withStyle(s -> s.withColor(row.color()))), nameX, y, 0xFFFFFFFF);
+                    .append(Component.literal(row.label()).withStyle(s -> s.withColor(row.color()))), nameX, y, textColor());
             nameX += 44;
         }
-        drawClipped(context, Component.literal(row.name()), nameX, y, width - (nameX - x) - 60, hovered ? 0xFFFFFF55 : 0xFFFFFFFF);
+        drawClipped(context, Component.literal(row.name()), nameX, y, width - (nameX - x) - 60, hovered ? hoverColor() : textColor());
         if (!row.extra().isEmpty()) {
             int w = font.width(row.extra());
-            context.text(font, Component.literal(row.extra()), x + width - w - 4, y, 0xFFAAAAAA);
+            Ui.text(context, Component.literal(row.extra()), x + width - w - 4, y, dimColor());
         }
     }
 

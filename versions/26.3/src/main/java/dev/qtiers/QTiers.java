@@ -60,6 +60,7 @@ public class QTiers implements ClientModInitializer {
         CYCLE_KEYS.put(TierSource.MCPVP, key("cycle_mcpvp", InputConstants.UNKNOWN.getValue()));
         CYCLE_KEYS.put(TierSource.PVPHQ, key("cycle_pvphq", InputConstants.UNKNOWN.getValue()));
         CYCLE_KEYS.put(TierSource.TIERMC, key("cycle_tiermc", InputConstants.UNKNOWN.getValue()));
+        CYCLE_KEYS.put(TierSource.MINEMEN, key("cycle_minemen", InputConstants.UNKNOWN.getValue()));
         toggleKey = key("toggle", InputConstants.UNKNOWN.getValue());
         nearestKey = key("nearest", InputConstants.KEY_H);
         configKey = key("config", InputConstants.UNKNOWN.getValue());

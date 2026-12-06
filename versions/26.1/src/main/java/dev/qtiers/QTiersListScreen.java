@@ -1,12 +1,9 @@
 package dev.qtiers;
 
-import com.mojang.blaze3d.platform.InputConstants;
-
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.Nullable;
 
@@ -30,19 +27,36 @@ abstract class QTiersListScreen extends Screen {
     }
 
     protected int listBottom() {
-        return height - 34;
+        return height - 40;
     }
 
     protected abstract int rowCount();
 
     protected abstract void renderRow(GuiGraphicsExtractor context, int index, int x, int y, int width, boolean hovered);
 
-    /** Component drawn above the rows (column names); null for none. */
+    /** Text drawn above the rows (column names); null for none. */
     protected void renderHeader(GuiGraphicsExtractor context, int x, int y, int width) {}
 
     /** Shown in place of the rows when there are none (e.g. "Loading..."). */
     protected Component emptyText() {
         return Component.literal("Nothing to show");
+    }
+
+    /** Theme colors for rows: normal, secondary and faint text, and hovered names. */
+    protected static int textColor() {
+        return Theme.palette().text();
+    }
+
+    protected static int dimColor() {
+        return Theme.palette().textDim();
+    }
+
+    protected static int mutedColor() {
+        return Theme.palette().textMuted();
+    }
+
+    protected static int hoverColor() {
+        return Theme.accent();
     }
 
     protected boolean rowClicked(int index) {
@@ -59,8 +73,7 @@ abstract class QTiersListScreen extends Screen {
 
     @Override
     protected void init() {
-        addRenderableWidget(Button.builder(Component.translatable("gui.done"), b -> onClose())
-                .bounds(width / 2 - 100, height - 27, 200, 20).build());
+        addRenderableWidget(Ui.primary(width / 2 - 100, height - 30, 200, 20, Component.translatable("gui.done"), b -> onClose()));
     }
 
     private int maxScroll() {
@@ -69,13 +82,14 @@ abstract class QTiersListScreen extends Screen {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks) {
-        super.extractRenderState(context, mouseX, mouseY, deltaTicks);
-        context.centeredText(font, title, width / 2, 10, 0xFFFFFFFF);
+        Theme.Palette p = Theme.palette();
         int x = listX(), w = listWidth(), top = listTop(), bottom = listBottom();
+        Ui.window(context, x - 10, 4, w + 20, height - 8, title);
+        super.extractRenderState(context, mouseX, mouseY, deltaTicks);
         renderHeader(context, x, top - 12, w);
-        context.fill(x - 2, top - 2, x + w + 2, bottom + 2, 0x60000000);
+        Ui.rect(context, x - 3, top - 3, w + 6, bottom - top + 6, Theme.radius(), p.card());
         if (rowCount() == 0) {
-            context.centeredText(font, emptyText(), width / 2, top + 10, 0xFFAAAAAA);
+            Ui.centered(context, emptyText(), width / 2, top + 10, p.textDim());
             return;
         }
         scroll = Math.max(0, Math.min(scroll, maxScroll()));
@@ -85,7 +99,7 @@ abstract class QTiersListScreen extends Screen {
             int y = top + i * ROW_H - (int) scroll;
             if (y > bottom) break;
             boolean hovered = mouseX >= x && mouseX < x + w && mouseY >= Math.max(y, top) && mouseY < Math.min(y + ROW_H, bottom);
-            if (hovered) context.fill(x - 2, y, x + w + 2, y + ROW_H, 0x30FFFFFF);
+            if (hovered) context.fill(x - 2, y, x + w + 2, y + ROW_H, Theme.alpha(Theme.accent(), 0x30));
             renderRow(context, i, x, y + 2, w, hovered);
         }
         context.disableScissor();
@@ -94,7 +108,7 @@ abstract class QTiersListScreen extends Screen {
             int track = bottom - top;
             int thumb = Math.max(10, track * track / (rowCount() * ROW_H));
             int thumbY = top + (int) ((track - thumb) * scroll / maxScroll());
-            context.fill(x + w + 3, thumbY, x + w + 5, thumbY + thumb, 0xA0FFFFFF);
+            Ui.rect(context, x + w + 4, thumbY, 3, thumb, 1, p.textMuted());
         }
     }
 
@@ -108,7 +122,7 @@ abstract class QTiersListScreen extends Screen {
     public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
         if (super.mouseClicked(click, doubled)) return true;
         int x = listX(), w = listWidth(), top = listTop(), bottom = listBottom();
-        if (click.button() == InputConstants.MOUSE_BUTTON_LEFT && click.x() >= x && click.x() < x + w && click.y() >= top && click.y() < bottom) {
+        if (click.button() == 0 && click.x() >= x && click.x() < x + w && click.y() >= top && click.y() < bottom) {
             int index = (int) ((click.y() - top + scroll) / ROW_H);
             if (index >= 0 && index < rowCount()) return rowClicked(index);
         }
@@ -122,12 +136,7 @@ abstract class QTiersListScreen extends Screen {
 
     /** Draws text cut to fit {@code maxWidth}, so long names don't run into the next column. */
     protected void drawClipped(GuiGraphicsExtractor context, Component text, int x, int y, int maxWidth, int color) {
-        if (font.width(text) <= maxWidth) {
-            context.text(font, text, x, y, color);
-        } else {
-            String s = font.plainSubstrByWidth(text.getString(), maxWidth - font.width("…")) + "…";
-            context.text(font, Component.literal(s).setStyle(text.getStyle()), x, y, color);
-        }
+        Ui.clipped(context, text, x, y, maxWidth, color);
     }
 
     @Override

@@ -38,7 +38,7 @@ public class QTiersLeaderboardScreen extends QTiersListScreen {
         addDrawableChild(Ui.button(left, 26, 150, 20, "", b -> {
             List<TierSource> sites = Leaderboards.SITES;
             site = sites.get((sites.indexOf(site) + 1) % sites.size());
-            mode = Leaderboards.OVERALL;
+            mode = Leaderboards.modesFor(site).getFirst();
             clearAndInit();
             load();
         })).setMessage(Text.literal("Site: ").append(Text.literal(site.displayName).styled(st -> st.withColor(site.color))));

@@ -8,23 +8,27 @@ import dev.qtiers.TierProfile.Ranking;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
 /**
  * Top players per site and gamemode, for the leaderboard screen. Only the sites with a public
  * ranking API are listed: PVPHQ has no leaderboard endpoint and MCPVP has no API at all.
+ * Minemen has no overall board, only one per gamemode.
  */
 final class Leaderboards {
     private Leaderboards() {}
 
     static final String OVERALL = "overall";
-    static final List<TierSource> SITES = List.of(TierSource.MCTIERS, TierSource.PVPTIERS, TierSource.SUBTIERS, TierSource.TIERMC);
+    static final List<TierSource> SITES = List.of(TierSource.MCTIERS, TierSource.PVPTIERS, TierSource.SUBTIERS, TierSource.TIERMC,
+            TierSource.MINEMEN);
     private static final int PER_TIER = 25;
 
     /** One leaderboard line. {@code label} is a tier (e.g. HT2) or "#3"; {@code extra} is e.g. "245 pts". */
     record Row(String name, String label, int color, String extra) {}
 
     static CompletableFuture<List<Row>> fetch(TierSource site, String mode) {
+        if (site == TierSource.MINEMEN) return minemen(mode);
         boolean overall = OVERALL.equals(mode);
         String url = switch (site) {
             case PVPTIERS -> "https://pvptiers.com/api/tier/" + mode + "?count=" + (overall ? 100 : PER_TIER) + "&from=0";
@@ -103,6 +107,50 @@ final class Leaderboards {
         }
     }
 
+    /** QTiers gamemode id to the Minemen ladder slug in its leaderboard URLs. */
+    private static final Map<String, String> MINEMEN_SLUGS = Map.ofEntries(
+            Map.entry("spear_mace", "spear-mace"), Map.entry("diamond_smp", "diamond-smp"), Map.entry("sword", "sword"),
+            Map.entry("mace", "mace"), Map.entry("crystal", "crystal"), Map.entry("cart", "cart"), Map.entry("uhc", "uhc"),
+            Map.entry("netherite_pot", "netherite-potion"), Map.entry("smp", "smp"),
+            Map.entry("shieldless_uhc", "shieldless-uhc"), Map.entry("axe", "axe"), Map.entry("diamond_pot", "diamond-potion"));
+    private static final int MINEMEN_PAGES = 5; // the site sends 10 players per request
+
+    /** Minemen's leaderboard batches: {"entries": [{"username", "score": "2,251", "tier": {"title": "HT1"}}], "hasMore"}. */
+    private static CompletableFuture<List<Row>> minemen(String mode) {
+        String slug = MINEMEN_SLUGS.get(mode);
+        if (slug == null) return CompletableFuture.failedFuture(new IllegalArgumentException("Minemen has no " + mode + " board"));
+        List<CompletableFuture<String>> pages = new ArrayList<>();
+        for (int page = 0; page < MINEMEN_PAGES; page++) {
+            pages.add(TierApi.fetchString("https://minemen.club/leaderboards/batch/modern/" + slug + "?offset=" + page * 10));
+        }
+        return CompletableFuture.allOf(pages.toArray(CompletableFuture[]::new)).thenApply(v -> {
+            List<Row> rows = new ArrayList<>();
+            for (CompletableFuture<String> page : pages) rows.addAll(parseMinemen(page.join(), mode));
+            return rows;
+        });
+    }
+
+    static List<Row> parseMinemen(String body, String mode) {
+        List<Row> rows = new ArrayList<>();
+        JsonObject json = JsonParser.parseString(body).getAsJsonObject();
+        if (!json.has("entries") || !json.get("entries").isJsonArray()) return rows;
+        for (JsonElement el : json.getAsJsonArray("entries")) {
+            if (!el.isJsonObject()) continue;
+            JsonObject p = el.getAsJsonObject();
+            JsonElement tier = p.get("tier");
+            int[] code = tier != null && tier.isJsonObject() && tier.getAsJsonObject().has("title")
+                    ? Ranking.parseCode(tier.getAsJsonObject().get("title").getAsString()) : null;
+            String score = str(p, "score") + " rating";
+            if (code == null) {
+                rows.add(new Row(str(p, "username"), "", 0xFFFFFF, score));
+            } else {
+                Ranking r = new Ranking(mode, code[0], code[1], code[0], code[1], false);
+                rows.add(new Row(str(p, "username"), r.label(), r.color(), score));
+            }
+        }
+        return rows;
+    }
+
     private static String str(JsonObject o, String key) {
         JsonElement e = o.get(key);
         return e == null || e.isJsonNull() ? "?" : e.getAsString();
@@ -117,7 +165,7 @@ final class Leaderboards {
     /** "Overall" followed by the site's gamemodes. */
     static List<String> modesFor(TierSource site) {
         List<String> modes = new ArrayList<>();
-        modes.add(OVERALL);
+        if (site != TierSource.MINEMEN) modes.add(OVERALL);
         modes.addAll(GameModes.cycleFor(site).subList(1, GameModes.cycleFor(site).size()));
         return modes;
     }

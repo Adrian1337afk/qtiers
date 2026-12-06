@@ -135,7 +135,7 @@ public class QTiersConfigScreen extends Screen {
                 list.add(new NametagPreview());
                 list.add(new Header("Content"));
                 list.add(new Toggle("Gamemode icons", "Each site's icon in front of the tier", () -> c.showIcons, v -> c.showIcons = v));
-                list.add(new Toggle("Site labels", "MCT / PVP / SUB / MC / HQ / TMC before each tier", () -> c.showSiteLabel, v -> c.showSiteLabel = v));
+                list.add(new Toggle("Site labels", "MCT / PVP / SUB / MC / HQ / TMC / MMT before each tier", () -> c.showSiteLabel, v -> c.showSiteLabel = v));
                 list.add(new Toggle("Bold tiers", "Draw tier labels in bold", () -> c.boldTiers, v -> c.boldTiers = v));
                 list.add(new Toggle("Brackets", "[HT3] instead of HT3", () -> c.tierBrackets, v -> c.tierBrackets = v));
                 list.add(new Header("Separator"));

@@ -4,7 +4,7 @@
 
 **Every PvP tier list, right next to a player's name.**
 
-QTiers is a Fabric client mod that shows players' tier-list ranks in nametags and in the tab list. It covers six tier lists at once:
+QTiers is a Fabric client mod that shows players' tier-list ranks in nametags and in the tab list. It covers seven tier lists at once:
 
 | Tier list | Label |
 |---|---|
@@ -14,6 +14,7 @@ QTiers is a Fabric client mod that shows players' tier-list ranks in nametags an
 | [MCPVP](https://www.mcpvp.com) | MC |
 | [PVPHQ](https://pvphq.com) | HQ |
 | [TierMC](https://tiermc.com) | TMC |
+| [Minemen Club](https://minemen.club/leaderboards/modern) (modern) | MMT |
 
 It works like TierTagger, but covers every site, and each site keeps its own icons. It runs only on your client, so it works on any server, including ones with custom nametags like mcpvp.club.
 
@@ -78,7 +79,7 @@ Open the settings with `/qtiers`, a keybind, or the Configure button in [Mod Men
 | Enabled | Turns QTiers on or off |
 | Gamemode icons | Shows the gamemode icon in front of each tier |
 | Nametags / Tab list | Where tiers are shown |
-| Site labels | Adds MCT / PVP / SUB / MC / HQ / TMC in front of each tier |
+| Site labels | Adds MCT / PVP / SUB / MC / HQ / TMC / MMT in front of each tier |
 | Colored separator | The `\|` next to the name takes the tier's color |
 | Show retired | Includes retired tiers |
 | Own name in F5 | Shows your own nametag in third person |
@@ -104,7 +105,7 @@ Set them under Options → Controls → QTiers.
 | Open nearest player's profile | H |
 | Open online players | unbound |
 | Open leaderboards | unbound |
-| Cycle the MCTiers / PvPTiers / SubTiers / MCPVP / PVPHQ / TierMC gamemode | unbound |
+| Cycle the MCTiers / PvPTiers / SubTiers / MCPVP / PVPHQ / TierMC / Minemen gamemode | unbound |
 | Toggle QTiers | unbound |
 | Open settings | unbound |
 
@@ -114,12 +115,12 @@ Set them under Options → Controls → QTiers.
 
    | Minecraft | Jar |
    |---|---|
-   | 1.21.4 | `qtiers-1.6.2+1.21.4.jar` |
-   | 1.21.6 – 1.21.8 | `qtiers-1.6.2+1.21.8.jar` |
-   | 1.21.11 | `qtiers-1.6.2+1.21.11.jar` |
-   | 26.1 – 26.1.2 | `qtiers-1.6.2+26.1.jar` |
-   | 26.2 | `qtiers-1.6.2+26.2.jar` |
-   | 26.3 | `qtiers-1.6.2+26.3.jar` |
+   | 1.21.4 | `qtiers-1.6.3+1.21.4.jar` |
+   | 1.21.6 – 1.21.8 | `qtiers-1.6.3+1.21.8.jar` |
+   | 1.21.11 | `qtiers-1.6.3+1.21.11.jar` |
+   | 26.1 – 26.1.2 | `qtiers-1.6.3+26.1.jar` |
+   | 26.2 | `qtiers-1.6.3+26.2.jar` |
+   | 26.3 | `qtiers-1.6.3+26.3.jar` |
 
 3. Put it and [Fabric API](https://modrinth.com/mod/fabric-api) in `.minecraft/mods`.
 4. Optional: add [Mod Menu](https://modrinth.com/mod/modmenu) to open the settings from the mod list.

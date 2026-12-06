@@ -4,7 +4,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
 import net.minecraft.ChatFormatting;
 import org.jetbrains.annotations.Nullable;
@@ -26,24 +25,23 @@ public class QTiersHudEditScreen extends Screen {
     @Override
     protected void init() {
         int y = height - 28;
-        addRenderableWidget(Button.builder(Component.literal("Reset"), b -> {
+        addRenderableWidget(Ui.button(width / 2 - 102, y, 100, 20, "Reset", b -> {
             QTiersConfig.get().opponentHudX = 0;
             QTiersConfig.get().opponentHudY = 0;
-        }).bounds(width / 2 - 102, y, 100, 20).build());
-        addRenderableWidget(Button.builder(Component.translatable("gui.done"), b -> onClose())
-                .bounds(width / 2 + 2, y, 100, 20).build());
+        }));
+        addRenderableWidget(Ui.primary(width / 2 + 2, y, 100, 20, Component.translatable("gui.done"), b -> onClose()));
     }
 
     private OpponentHud.Box previewBox() {
-        Minecraft client = Minecraft.getInstance();
-        if (client.player != null) return OpponentHud.build(client.player.getUUID(), client.player.getGameProfile().name());
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.player != null) return OpponentHud.build(minecraft.player.getUUID(), minecraft.player.getGameProfile().name());
         return OpponentHud.build(new UUID(0, 0), "Opponent");
     }
 
     @Override
     public void extractBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks) {
         // Keep the game visible in a world so the HUD can be placed against it
-        if (minecraft.level == null) super.extractBackground(context, mouseX, mouseY, deltaTicks);
+        if (minecraft == null || minecraft.level == null) super.extractBackground(context, mouseX, mouseY, deltaTicks);
     }
 
     @Override
@@ -53,13 +51,14 @@ public class QTiersHudEditScreen extends Screen {
         int[] pos = OpponentHud.position(box, width, height);
         OpponentHud.draw(context, box, pos[0], pos[1]);
         boolean hover = dragging || inside(box, pos, mouseX, mouseY);
-        context.outline(pos[0] - 1, pos[1] - 1, box.width() + 2, box.height() + 2, hover ? 0xFFFFFF55 : 0x80FFFFFF);
+        Ui.outline(context, pos[0] - 2, pos[1] - 2, OpponentHud.scaledWidth(box) + 4, OpponentHud.scaledHeight(box) + 4,
+                Theme.radius() + 2, hover ? Theme.accent() : 0x80FFFFFF);
         context.centeredText(font, Component.literal("Drag the box to move the opponent HUD").withStyle(ChatFormatting.GRAY),
                 width / 2, height - 42, 0xFFFFFFFF);
     }
 
     private static boolean inside(OpponentHud.Box box, int[] pos, double mx, double my) {
-        return mx >= pos[0] && mx < pos[0] + box.width() && my >= pos[1] && my < pos[1] + box.height();
+        return mx >= pos[0] && mx < pos[0] + OpponentHud.scaledWidth(box) && my >= pos[1] && my < pos[1] + OpponentHud.scaledHeight(box);
     }
 
     @Override
@@ -67,7 +66,7 @@ public class QTiersHudEditScreen extends Screen {
         if (super.mouseClicked(click, doubled)) return true;
         OpponentHud.Box box = previewBox();
         int[] pos = OpponentHud.position(box, width, height);
-        if (click.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT && inside(box, pos, click.x(), click.y())) {
+        if (click.button() == 0 && inside(box, pos, click.x(), click.y())) {
             dragging = true;
             grabX = click.x() - pos[0];
             grabY = click.y() - pos[1];
@@ -80,8 +79,8 @@ public class QTiersHudEditScreen extends Screen {
     public boolean mouseDragged(MouseButtonEvent click, double offsetX, double offsetY) {
         if (!dragging) return super.mouseDragged(click, offsetX, offsetY);
         OpponentHud.Box box = previewBox();
-        int freeX = Math.max(1, width - box.width() - 2 * OpponentHud.MARGIN);
-        int freeY = Math.max(1, height - box.height() - 2 * OpponentHud.MARGIN);
+        int freeX = Math.max(1, width - OpponentHud.scaledWidth(box) - 2 * OpponentHud.MARGIN);
+        int freeY = Math.max(1, height - OpponentHud.scaledHeight(box) - 2 * OpponentHud.MARGIN);
         QTiersConfig config = QTiersConfig.get();
         config.opponentHudX = OpponentHud.clamp((click.x() - grabX - OpponentHud.MARGIN) / freeX);
         config.opponentHudY = OpponentHud.clamp((click.y() - grabY - OpponentHud.MARGIN) / freeY);

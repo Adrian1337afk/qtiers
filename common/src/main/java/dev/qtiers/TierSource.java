@@ -28,7 +28,12 @@ public enum TierSource {
     TIERMC("TierMC", "TMC", 0x5EC8E5,
             uuid -> "https://tiermc.com/api/v2/profile/" + uuid,
             name -> "https://tiermc.com/api/v2/profile/by-name/" + name,
-            TierParsers::tiermc);
+            TierParsers::tiermc),
+    // Minemen Club pages only take names, so nametag lookups first turn the uuid into a name
+    MINEMEN("Minemen", "MMT", 0x3DD6A0,
+            null,
+            name -> "https://minemen.club/player/" + name + "/practice/modern",
+            TierParsers::minemen);
 
     public final String displayName;
     public final String shortName;
@@ -45,6 +50,11 @@ public enum TierSource {
         this.uuidUrl = uuidUrl;
         this.nameUrl = nameUrl;
         this.parser = parser;
+    }
+
+    /** True for sites that can only be looked up by player name. */
+    public boolean nameOnly() {
+        return uuidUrl == null;
     }
 
     public String urlFor(UUID uuid) {

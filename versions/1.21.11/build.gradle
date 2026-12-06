@@ -37,3 +37,14 @@ processResources {
 tasks.withType(JavaCompile).configureEach {
     it.options.release = project.java_version as int
 }
+
+// Parser tests for the shared code; run once here, not in every version
+sourceSets.test.java.srcDir rootProject.file('common/src/test/java')
+dependencies {
+    testImplementation platform('org.junit:junit-bom:5.11.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+test {
+    useJUnitPlatform()
+}

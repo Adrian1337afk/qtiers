@@ -63,7 +63,8 @@ public final class TierDisplay {
         if (config.showIcons) {
             text.append(ModeTexts.icon(source, ranking.mode()));
         }
-        text.append(Component.literal(ranking.label()).withStyle(s -> s.withColor(ranking.color())));
+        String label = config.tierBrackets ? "[" + ranking.label() + "]" : ranking.label();
+        text.append(Component.literal(label).withStyle(s -> s.withColor(ranking.color()).withBold(config.boldTiers)));
         return text;
     }
 
@@ -77,7 +78,7 @@ public final class TierDisplay {
     }
 
     private static Component separator(int tierColor, QTiersConfig config) {
-        MutableComponent sep = Component.literal(" | ");
+        MutableComponent sep = Component.literal(config.separator.isEmpty() ? " " : " " + config.separator + " ");
         return config.coloredSeparator ? sep.withStyle(s -> s.withColor(tierColor)) : sep.withStyle(ChatFormatting.GRAY);
     }
 }

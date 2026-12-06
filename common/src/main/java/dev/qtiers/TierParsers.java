@@ -161,6 +161,55 @@ final class TierParsers {
 
     // ---------- helpers ----------
 
+    // ---------- Minemen Club: HTML modern practice page, one "practice-kit-card" per ladder ----------
+
+    private static final Pattern MINEMEN_TITLE = Pattern.compile("<title>\\s*([A-Za-z0-9_]{1,16}) - Modern Practice");
+    private static final Pattern MINEMEN_CARD = Pattern.compile("class=\"practice-kit-card\" href=\"[^\"]*/practice/modern/([a-z0-9_]+)\"");
+    private static final Pattern MINEMEN_TIER = Pattern.compile("practice-ranked-title\"[^>]*>(?:<i[^>]*></i>)?<span>([A-Z0-9]+)</span>");
+    private static final Pattern MINEMEN_RATING = Pattern.compile("<span>([0-9,]+) RATING</span>");
+    /** Minemen ladder ids (from the card links) that have tiers, mapped to QTiers' gamemode ids. */
+    private static final Map<String, String> MINEMEN_MODES = Map.ofEntries(
+            Map.entry("spear", "spear_mace"),
+            Map.entry("diamond_smp", "diamond_smp"),
+            Map.entry("sword", "sword"),
+            Map.entry("macefight", "mace"),
+            Map.entry("crystal_netherrite", "crystal"),
+            Map.entry("cart", "cart"),
+            Map.entry("uhc", "uhc"),
+            Map.entry("potion_netherrite", "netherite_pot"),
+            Map.entry("smp", "smp"),
+            Map.entry("shieldless_uhc", "shieldless_uhc"),
+            Map.entry("axe", "axe"),
+            Map.entry("potion_diamond", "diamond_pot"));
+
+    static Optional<TierProfile> minemen(int status, URI uri, String body) {
+        if (status == 404) return Optional.empty();
+        requireOk(status, uri);
+        Matcher title = MINEMEN_TITLE.matcher(body);
+        if (!title.find()) throw new IllegalStateException("Unexpected Minemen page from " + uri);
+
+        Map<String, Ranking> rankings = new LinkedHashMap<>();
+        int bestRating = 0;
+        Matcher card = MINEMEN_CARD.matcher(body);
+        boolean more = card.find();
+        while (more) {
+            String ladder = card.group(1);
+            int start = card.end();
+            more = card.find();
+            String html = body.substring(start, more ? card.start() : body.length());
+            String mode = MINEMEN_MODES.get(ladder);
+            Matcher tier = MINEMEN_TIER.matcher(html);
+            if (mode == null || !tier.find()) continue;
+            int[] code = Ranking.parseCode(tier.group(1));
+            if (code == null) continue;
+            rankings.put(mode, new Ranking(mode, code[0], code[1], code[0], code[1], false));
+            Matcher rating = MINEMEN_RATING.matcher(html);
+            if (rating.find()) bestRating = Math.max(bestRating, Integer.parseInt(rating.group(1).replace(",", "")));
+        }
+        String summary = bestRating > 0 ? "Best rating " + bestRating : "";
+        return Optional.of(new TierProfile(title.group(1), summary, "", rankings));
+    }
+
     private static String region(String region) {
         return region == null || region.isBlank() || region.equals("??") ? "" : region;
     }
