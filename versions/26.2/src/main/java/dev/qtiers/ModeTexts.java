@@ -20,6 +20,13 @@ public final class ModeTexts {
         return Component.literal(String.valueOf((char) (0xE900 + index))).withStyle(s -> s.withColor(0xFFFFFF).withFont(font));
     }
 
+    /** A glyph from the mod's UI icon font (assets/qtiers/font/ui.json); takes the surrounding text color. */
+    public static Component ui(String glyph) {
+        FontDescription font = new FontDescription.Resource(
+                Identifier.fromNamespaceAndPath(QTiers.MOD_ID, "ui"));
+        return Component.literal(glyph).withStyle(s -> s.withFont(font));
+    }
+
     /** Icon + title in the mode's color, e.g. for chat messages and buttons. */
     public static MutableComponent styledName(TierSource source, String id) {
         if (GameModes.HIGHEST.equals(id)) return Component.literal("Highest").withStyle(s -> s.withColor(0xFFD166));

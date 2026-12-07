@@ -163,7 +163,7 @@ public final class Ui {
         boolean focused = field.isFocused();
         rect(c, x, y, w, 20, Theme.radius(), p.card());
         outline(c, x, y, w, 20, Theme.radius(), focused ? Theme.accent() : p.border());
-        text(c, Component.literal("⌕").withStyle(ChatFormatting.BOLD), x + 5, y + 6, p.textMuted());
+        text(c, ModeTexts.ui("\uE907"), x + 5, y + 6, p.textMuted());
         // Own placeholder: vanilla's is drawn with a shadow, which looks wrong on the light style
         if (field.getValue().isEmpty() && !focused) text(c, "Search player...", x + 16, y + 6, p.textMuted());
     }

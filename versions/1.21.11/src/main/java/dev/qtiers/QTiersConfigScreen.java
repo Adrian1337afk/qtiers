@@ -41,11 +41,11 @@ public class QTiersConfigScreen extends Screen {
     private static final int NAV_H = 20;
 
     private enum Page {
-        GENERAL("General", "⚙"),
-        TIERS("Tier lists", "☰"),
-        NAMETAGS("Nametags", "✎"),
-        HUD("Opponent HUD", "⚔"),
-        THEME("Theme", "✦");
+        GENERAL("General", "\uE900"),
+        TIERS("Tier lists", "\uE901"),
+        NAMETAGS("Nametags", "\uE902"),
+        HUD("Opponent HUD", "\uE903"),
+        THEME("Theme", "\uE904");
 
         final String title;
         final String icon;
@@ -90,7 +90,7 @@ public class QTiersConfigScreen extends Screen {
 
         int searchW = Math.min(120, cw - 140);
         search = addDrawableChild(Ui.searchField(textRenderer, searchX(searchW), py + 7, searchW, search));
-        addDrawableChild(Ui.button(px + pw - 28, py + 7, 20, 20, "✕", b -> close()));
+        addDrawableChild(new Ui.ThemedButton(px + pw - 28, py + 7, 20, 20, ModeTexts.ui("\uE908"), b -> close(), false));
         options = build(page);
     }
 
@@ -258,8 +258,8 @@ public class QTiersConfigScreen extends Screen {
         // Shortcuts to the other QTiers screens at the bottom
         int linksY = py + ph - 8 - 2 * (NAV_H + 2);
         c.fill(px + 10, linksY - 6, px + SIDE_W - 10, linksY - 5, p.border());
-        navItem(c, "☺", "Online players", linksY, false, mouseX, mouseY);
-        navItem(c, "♛", "Leaderboards", linksY + NAV_H + 2, false, mouseX, mouseY);
+        navItem(c, "\uE905", "Online players", linksY, false, mouseX, mouseY);
+        navItem(c, "\uE906", "Leaderboards", linksY + NAV_H + 2, false, mouseX, mouseY);
     }
 
     private void navItem(DrawContext c, String icon, String label, int y, boolean selected, int mouseX, int mouseY) {
@@ -273,7 +273,7 @@ public class QTiersConfigScreen extends Screen {
             Ui.rect(c, x, y, w, NAV_H, Theme.radius(), p.cardHover());
         }
         int color = selected ? Theme.mix(Theme.accent(), p.text(), Theme.light() ? 0.2f : 0.35f) : hovered ? p.text() : p.textDim();
-        Ui.text(c, icon, x + 8, y + 6, color);
+        Ui.text(c, ModeTexts.ui(icon), x + 8, y + 6, color);
         Ui.text(c, label, x + 22, y + 6, color);
     }
 

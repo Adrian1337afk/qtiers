@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.6.4 (2026-12-07)
+
+### Added
+- **More Minecraft versions:** 1.21 – 1.21.1, 1.21.2 – 1.21.3, 1.21.5 and 1.21.9 – 1.21.10. QTiers now runs on every version from 1.21 to 26.3.
+- **One jar for every version:** `qtiers-1.6.4_1.21-26.3.jar` contains all builds and loads the one that matches your game.
+
+### Changed
+- **New settings icons:** the sidebar, search box and close button use pixel icons that match the theme color instead of text symbols.
 ## 1.6.3 (2026-12-06)
 
 ### Added

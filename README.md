@@ -18,7 +18,7 @@ QTiers is a Fabric client mod that shows players' tier-list ranks in nametags an
 
 It works like TierTagger, but covers every site, and each site keeps its own icons. It runs only on your client, so it works on any server, including ones with custom nametags like mcpvp.club.
 
-**Minecraft versions:** 1.21.4, 1.21.6 – 1.21.8, 1.21.11, 26.1 – 26.1.2, 26.2 and 26.3.
+**Minecraft versions:** every version from 1.21 to 26.3.
 
 ![Profile screen for qdran](profile-screen.png)
 
@@ -116,16 +116,20 @@ Set them under Options → Controls → QTiers.
 
 ## Install
 1. Install [Fabric Loader](https://fabricmc.net/use/) for your Minecraft version.
-2. Download the jar for your version from the [latest release](https://github.com/Adrian1337afk/qtiers/releases/latest):
+2. Download a jar from the [latest release](https://github.com/Adrian1337afk/qtiers/releases/latest). The easiest is `qtiers-1.6.4_1.21-26.3.jar`, which works on every version from 1.21 to 26.3 and loads the right build by itself. There is also one jar per version:
 
    | Minecraft | Jar |
    |---|---|
-   | 1.21.4 | `qtiers-1.6.3+1.21.4.jar` |
-   | 1.21.6 – 1.21.8 | `qtiers-1.6.3+1.21.8.jar` |
-   | 1.21.11 | `qtiers-1.6.3+1.21.11.jar` |
-   | 26.1 – 26.1.2 | `qtiers-1.6.3+26.1.jar` |
-   | 26.2 | `qtiers-1.6.3+26.2.jar` |
-   | 26.3 | `qtiers-1.6.3+26.3.jar` |
+   | 1.21 – 1.21.1 | `qtiers-1.6.4+1.21.1.jar` |
+   | 1.21.2 – 1.21.3 | `qtiers-1.6.4+1.21.3.jar` |
+   | 1.21.4 | `qtiers-1.6.4+1.21.4.jar` |
+   | 1.21.5 | `qtiers-1.6.4+1.21.5.jar` |
+   | 1.21.6 – 1.21.8 | `qtiers-1.6.4+1.21.8.jar` |
+   | 1.21.9 – 1.21.10 | `qtiers-1.6.4+1.21.10.jar` |
+   | 1.21.11 | `qtiers-1.6.4+1.21.11.jar` |
+   | 26.1 – 26.1.2 | `qtiers-1.6.4+26.1.jar` |
+   | 26.2 | `qtiers-1.6.4+26.2.jar` |
+   | 26.3 | `qtiers-1.6.4+26.3.jar` |
 
 3. Put it and [Fabric API](https://modrinth.com/mod/fabric-api) in `.minecraft/mods`.
 4. Optional: add [Mod Menu](https://modrinth.com/mod/modmenu) to open the settings from the mod list.
@@ -134,7 +138,7 @@ Set them under Options → Controls → QTiers.
 ```
 gradlew collectJars
 ```
-One jar per Minecraft version ends up in `build/libs/`. Shared code (APIs, parsers, config, cache) lives in `common/`; each version's Minecraft-facing code is in `versions/<minecraft>/`.
+One jar per Minecraft version ends up in `build/libs/`. `gradlew universalJar` packs them into one jar for 1.21 – 26.3 in `build/universal/`. Shared code (APIs, parsers, config, cache) lives in `common/`; each version's Minecraft-facing code is in `versions/<minecraft>/`.
 
 ## Support
 If you like QTiers, you can support its development on [GoFundMe](https://gofund.me/a3efe3c0c).

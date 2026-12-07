@@ -37,3 +37,10 @@ processResources {
 tasks.withType(JavaCompile).configureEach {
     it.options.release = project.java_version as int
 }
+
+// ./test-jar.sh: replaces the mod with the test driver; the jar under test goes in run/mods
+if (project.hasProperty('qtest')) {
+    sourceSets.main.java.srcDirs = [rootProject.file("testdriver/${project.minecraft_version.startsWith('26') ? 'mojang' : 'yarn'}")]
+    sourceSets.main.resources.srcDirs = [rootProject.file('testdriver/resources')]
+    loom.runs.client.vmArgs('-Xmx1G')
+}

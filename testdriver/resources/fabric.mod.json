@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "qtiers-test",
+  "version": "1",
+  "environment": "client",
+  "entrypoints": { "client": ["dev.qtiers.test.QTest"] },
+  "depends": { "fabric-api": "*" }
+}

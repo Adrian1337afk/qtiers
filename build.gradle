@@ -13,3 +13,39 @@ tasks.register('collectJars', Copy) {
     }
     into layout.buildDirectory.dir('libs')
 }
+
+// One jar for every version: the per-version jars nested with Fabric's jar-in-jar. They all have the id
+// "qtiers", so Fabric Loader loads only the one whose Minecraft range matches the game.
+tasks.register('universalJar', Jar) {
+    dependsOn 'collectJars'
+    def version = project.findProperty('mod_version')
+    def label = "${version}_1.21-26.3"
+    def libs = layout.buildDirectory.dir('libs')
+    def jsonFile = layout.buildDirectory.file('universal-json/fabric.mod.json')
+    archiveFileName = "qtiers-${label}.jar"
+    destinationDirectory = layout.buildDirectory.dir('universal')
+    into('META-INF/jars') {
+        from(libs) { include "qtiers-${version}+*.jar"; exclude '*-sources.jar' }
+    }
+    from(file('common/src/main/resources/assets/qtiers/icon.png')) { into 'assets/qtiers_universal' }
+    from(jsonFile)
+    doFirst {
+        def nested = libs.get().asFile.listFiles().findAll { it.name.startsWith("qtiers-${version}+") && !it.name.endsWith('-sources.jar') }*.name.sort()
+        def f = jsonFile.get().asFile
+        f.parentFile.mkdirs()
+        f.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson([
+            schemaVersion: 1,
+            id: 'qtiers_universal',
+            version: "${version}+1.21-26.3",
+            name: 'QTiers (1.21 - 26.3)',
+            description: 'QTiers for every Minecraft version from 1.21 to 26.3. Loads the QTiers build that matches your game.',
+            authors: ['qdran'],
+            contact: [homepage: 'https://qdran.de'],
+            license: 'GPL-3.0',
+            icon: 'assets/qtiers_universal/icon.png',
+            environment: 'client',
+            jars: nested.collect { [file: "META-INF/jars/${it}"] },
+            depends: [fabricloader: '>=0.16.0', minecraft: '>=1.21 <26.4']
+        ]))
+    }
+}
