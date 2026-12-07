@@ -21,7 +21,13 @@ import java.util.List;
  * leaderboard screenshots through QTiers' own commands, then quits. Uses reflection where 1.21.x versions differ.
  */
 public class QTest implements ClientModInitializer {
-    private static final List<String[]> SHOTS = List.of(
+    /** run/qtest-readme exists: take the README screenshots (name, command, settings page) at 1600x900 instead. */
+    private static final boolean README = new java.io.File("qtest-readme").exists();
+    private static final List<String[]> README_SHOTS = List.of(
+            new String[]{"settings", "qtiers", "GENERAL"}, new String[]{"tiers", "qtiers", "TIERS"},
+            new String[]{"nametags", "qtiers", "NAMETAGS"}, new String[]{"hud-settings", "qtiers", "HUD"},
+            new String[]{"theme", "qtiers", "THEME"}, new String[]{"profile-screen", "qtiers qdran", null});
+    private static final List<String[]> SHOTS = README ? README_SHOTS : List.of(
             new String[]{"t2-settings", "qtiers"}, new String[]{"t3-profile", "qtiers qdran"}, new String[]{"t4-top", "qtiers top"});
     private int step = 0, ticks = 0;
 
@@ -38,7 +44,7 @@ public class QTest implements ClientModInitializer {
         if (c.currentScreen instanceof GameMenuScreen) c.setScreen(null);
         try {
             switch (step) {
-                case 0 -> { if (ticks == 1 && !moveToSecondScreen()) c.getWindow().setWindowedSize(1600, 900);
+                case 0 -> { if (ticks == 1 && (!moveToSecondScreen() || README)) c.getWindow().setWindowedSize(1600, 900);
                             if (ticks == 60) { openCreateWorld(c); next(); } }
                 // the title screen can replace our screen while loading finishes (slow under parallel runs): reopen
                 case 1 -> { if (ticks % 200 == 0 && !(c.currentScreen instanceof CreateWorldScreen)) openCreateWorld(c);
@@ -48,7 +54,7 @@ public class QTest implements ClientModInitializer {
                 default -> {
                     int i = step - 4;
                     if (i >= SHOTS.size()) { if (ticks == 20) { System.out.println("QTEST DONE"); c.scheduleStop(); } return; }
-                    if (ticks == 1) c.player.networkHandler.sendChatCommand(SHOTS.get(i)[1]);
+                    if (ticks == 1) { if (SHOTS.get(i).length > 2 && SHOTS.get(i)[2] != null) setPage(SHOTS.get(i)[2]); c.player.networkHandler.sendChatCommand(SHOTS.get(i)[1]); }
                     if (ticks == 200) { shot(c, SHOTS.get(i)[0]); c.setScreen(null); next(); }
                 }
             }
@@ -60,6 +66,15 @@ public class QTest implements ClientModInitializer {
     }
 
     private void next() { step++; ticks = 0; }
+
+    /** Opens the settings screen on that page next time (QTiersConfigScreen.lastPage). */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static void setPage(String page) throws Exception {
+        Class<?> screen = Class.forName("dev.qtiers.QTiersConfigScreen");
+        java.lang.reflect.Field f = screen.getDeclaredField("lastPage");
+        f.setAccessible(true);
+        f.set(null, Enum.valueOf((Class<Enum>) f.getType(), page));
+    }
 
     /** Moves the game to a non-primary monitor (stacked by pid so 5 parallel games spread out) and hands focus back. */
     private static boolean moveToSecondScreen() {
