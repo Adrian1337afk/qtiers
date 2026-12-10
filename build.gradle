@@ -19,7 +19,7 @@ tasks.register('collectJars', Copy) {
 tasks.register('universalJar', Jar) {
     dependsOn 'collectJars'
     def version = project.findProperty('mod_version')
-    def label = "${version}_1.21-26.3"
+    def label = "${version}_1.21-26.4"
     def libs = layout.buildDirectory.dir('libs')
     def jsonFile = layout.buildDirectory.file('universal-json/fabric.mod.json')
     archiveFileName = "qtiers-${label}.jar"
@@ -36,16 +36,16 @@ tasks.register('universalJar', Jar) {
         f.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson([
             schemaVersion: 1,
             id: 'qtiers_universal',
-            version: "${version}+1.21-26.3",
-            name: 'QTiers (1.21 - 26.3)',
-            description: 'QTiers for every Minecraft version from 1.21 to 26.3. Loads the QTiers build that matches your game.',
+            version: "${version}+1.21-26.4",
+            name: 'QTiers (1.21 - 26.4)',
+            description: 'QTiers for every Minecraft version from 1.21 to 26.4. Loads the QTiers build that matches your game.',
             authors: ['qdran'],
             contact: [homepage: 'https://qdran.de'],
             license: 'GPL-3.0',
             icon: 'assets/qtiers_universal/icon.png',
             environment: 'client',
             jars: nested.collect { [file: "META-INF/jars/${it}"] },
-            depends: [fabricloader: '>=0.16.0', minecraft: '>=1.21 <26.4']
+            depends: [fabricloader: '>=0.16.0', minecraft: '>=1.21 <26.5']
         ]))
     }
 }

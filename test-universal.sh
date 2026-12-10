@@ -1,6 +1,6 @@
 #!/bin/sh
 # Usage: ./test-universal.sh <jar> [results dir]
-# Tests one jar (e.g. the merged qtiers-*_1.21-26.3.jar) on every Minecraft version 1.21 - 26.3, at most 5 games at once.
+# Tests one jar (e.g. the merged qtiers-*_1.21-26.4.jar) on every Minecraft version 1.21 - 26.4, at most 5 games at once.
 # Runs in rounds so no version project runs twice at the same time (they share run/ and build/).
 jar=$1; out=${2:-build/universal-test}; mkdir -p "$out"
 # round project minecraft yarn fabric_api (- = project default)
@@ -15,6 +15,7 @@ cat > "$out/matrix.txt" <<'M'
 1 26.1 26.1 - 0.145.1+26.1
 1 26.2 - - -
 1 26.3 - - -
+1 26.4 - - -
 2 1.21.1 - - -
 2 1.21.3 - - -
 2 1.21.8 1.21.7 1.21.7+build.8 0.129.0+1.21.7

@@ -8,7 +8,7 @@ pluginManagement {
 rootProject.name = 'qtiers'
 
 // One Gradle project per supported Minecraft version; shared code lives in common/
-['1.21.11', '1.21.10', '1.21.8', '1.21.5', '1.21.4', '1.21.3', '1.21.1', '26.1', '26.2', '26.3'].each { v ->
+['1.21.11', '1.21.10', '1.21.8', '1.21.5', '1.21.4', '1.21.3', '1.21.1', '26.1', '26.2', '26.3', '26.4'].each { v ->
     include ":${v}"
     project(":${v}").projectDir = file("versions/${v}")
 }

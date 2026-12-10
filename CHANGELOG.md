@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.6.5 (2026-12-10)
+
+### Added
+- **Minecraft 26.4.** The one jar for every version now covers 1.21 to 26.4.
+
 ## 1.6.4 (2026-12-07)
 
 ### Added
