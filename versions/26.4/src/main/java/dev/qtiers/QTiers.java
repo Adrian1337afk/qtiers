@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
+import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -49,6 +50,7 @@ public class QTiers implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        UpdateCheck.start(net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer(MOD_ID).map(m -> m.getMetadata().getVersion().getFriendlyString()).orElse("0"));
         QTiersConfig.load();
         TierApi.startDiskCache();
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> TierApi.flushDiskCache());
@@ -133,6 +135,13 @@ public class QTiers implements ClientModInitializer {
             client.gui.setScreen(screen.get());
         }
         if (client.player == null) return;
+        String update = UpdateCheck.takeNewer();
+        if (update != null) {
+            MutableComponent msg = prefix().append(Component.literal("QTiers " + update + " is out. ").withStyle(ChatFormatting.GRAY))
+                    .append(Component.literal("[Download]").withStyle(s -> s.withColor(0x55FF55).withUnderlined(true)
+                            .withClickEvent(new ClickEvent.OpenUrl(java.net.URI.create(UpdateCheck.DOWNLOAD_PAGE)))));
+            client.player.sendSystemMessage(msg);
+        }
 
         QTiersConfig config = QTiersConfig.get();
         for (Map.Entry<TierSource, KeyMapping> e : CYCLE_KEYS.entrySet()) {

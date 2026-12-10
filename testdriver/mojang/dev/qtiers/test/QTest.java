@@ -18,7 +18,7 @@ import java.util.List;
 public class QTest implements ClientModInitializer {
     private static final List<String[]> SHOTS = List.of(
             new String[]{"t2-settings", "qtiers"}, new String[]{"t3-profile", "qtiers qdran"}, new String[]{"t4-top", "qtiers top"});
-    private int step = 0, ticks = 0;
+    private int step = 0, ticks = 0, joined = 0;
 
     @Override
     public void onInitializeClient() {
@@ -39,7 +39,8 @@ public class QTest implements ClientModInitializer {
                 // the title screen can replace our screen while loading finishes (slow under parallel runs): reopen
                 case 1 -> { if (ticks % 200 == 0 && !(screen instanceof CreateWorldScreen)) CreateWorldScreen.openFresh(c, null);
                             if (ticks >= 60 && screen instanceof CreateWorldScreen) { Method m = CreateWorldScreen.class.getDeclaredMethod("onCreate"); m.setAccessible(true); m.invoke(screen); next(); } }
-                case 2 -> { if (c.player != null && screen == null && ticks > 200) { c.options.setCameraType(CameraType.THIRD_PERSON_FRONT); next(); } }
+                case 2 -> { if (c.player != null && joined++ == 60) shot(c, "t0-join"); // chat right after joining (update notice)
+                            if (joined > 61 && c.player != null && screen == null && ticks > 200) { c.options.setCameraType(CameraType.THIRD_PERSON_FRONT); next(); } }
                 case 3 -> { if (ticks == 200) { shot(c, "t1-f5"); c.options.setCameraType(CameraType.FIRST_PERSON); next(); } }
                 default -> {
                     int i = step - 4;

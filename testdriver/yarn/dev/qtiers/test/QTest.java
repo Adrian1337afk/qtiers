@@ -29,7 +29,7 @@ public class QTest implements ClientModInitializer {
             new String[]{"theme", "qtiers", "THEME"}, new String[]{"profile-screen", "qtiers qdran", null});
     private static final List<String[]> SHOTS = README ? README_SHOTS : List.of(
             new String[]{"t2-settings", "qtiers"}, new String[]{"t3-profile", "qtiers qdran"}, new String[]{"t4-top", "qtiers top"});
-    private int step = 0, ticks = 0;
+    private int step = 0, ticks = 0, joined = 0;
 
     @Override
     public void onInitializeClient() {
@@ -49,7 +49,8 @@ public class QTest implements ClientModInitializer {
                 // the title screen can replace our screen while loading finishes (slow under parallel runs): reopen
                 case 1 -> { if (ticks % 200 == 0 && !(c.currentScreen instanceof CreateWorldScreen)) openCreateWorld(c);
                             if (ticks >= 60 && c.currentScreen instanceof CreateWorldScreen) { Method m = c.currentScreen.getClass().getDeclaredMethod("createLevel"); m.setAccessible(true); m.invoke(c.currentScreen); next(); } }
-                case 2 -> { if (c.player != null && c.currentScreen == null && ticks > 200) { c.options.setPerspective(Perspective.THIRD_PERSON_FRONT); next(); } }
+                case 2 -> { if (c.player != null && joined++ == 60) shot(c, "t0-join"); // chat right after joining (update notice)
+                            if (joined > 61 && c.player != null && c.currentScreen == null && ticks > 200) { c.options.setPerspective(Perspective.THIRD_PERSON_FRONT); next(); } }
                 case 3 -> { if (ticks == 200) { shot(c, "t1-f5"); c.options.setPerspective(Perspective.FIRST_PERSON); next(); } }
                 default -> {
                     int i = step - 4;

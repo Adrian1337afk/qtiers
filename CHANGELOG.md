@@ -4,6 +4,7 @@
 
 ### Added
 - **Minecraft 26.4.** The one jar for every version now covers 1.21 to 26.4.
+- **Update notice:** when a newer QTiers is out, a chat message with a download link shows when you join a world.
 
 ## 1.6.4 (2026-12-07)
 
