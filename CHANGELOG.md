@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.6.6 (2026-12-12)
+
+### Fixed
+- **Minemen Club tiers** show again. Minemen changed its website, so QTiers found no tiers there.
+- **Minemen Cart tiers** now come from the ranked Cart ladder, the same one the leaderboard uses.
+
 ## 1.6.5 (2026-12-10)
 
 ### Added

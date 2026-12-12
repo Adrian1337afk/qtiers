@@ -32,6 +32,25 @@ class MinemenParserTest {
         assertEquals("LT3", p.rankings().get("diamond_pot").label());
     }
 
+    /** Markup since December 2026: tier directly in the span, "ELO", and an overall tier after the last card. */
+    @Test
+    void overallTierIsNotTheLastCards() {
+        String html = """
+                <html><head><title>qdran - Modern Practice | Minemen Club</title></head><body>
+                <a class="practice-kit-card" href="/player/qdran/practice/modern/sword">
+                  <span class="practice-ranked-title" style="--tier-color: #7FB2FF">HT4</span>
+                  <strong class="practice-kit-ranked-elo"><i class="fas fa-chart-simple"></i><span>1,730 ELO</span></strong></a>
+                <a class="practice-kit-card" href="/player/qdran/practice/modern/smp">
+                  <strong class="practice-kit-ranked-elo"><i class="fas fa-chart-simple"></i><span>1,500 ELO</span></strong></a>
+                <div class="practice-global-card">
+                  <span class="practice-ranked-title" style="--tier-color: #AAAAAA">LT4</span><span>1,900 ELO</span></div>
+                </body></html>""";
+        TierProfile p = TierParsers.minemen(200, URI_, html).orElseThrow();
+        assertEquals(List.of("sword"), List.copyOf(p.rankings().keySet()));
+        assertEquals("HT4", p.rankings().get("sword").label());
+        assertEquals("Best rating 1730", p.summary());
+    }
+
     @Test
     void missingPlayer() {
         assertTrue(TierParsers.minemen(404, URI_, "").isEmpty());

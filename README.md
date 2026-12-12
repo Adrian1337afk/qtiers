@@ -116,21 +116,21 @@ Set them under Options → Controls → QTiers.
 
 ## Install
 1. Install [Fabric Loader](https://fabricmc.net/use/) for your Minecraft version.
-2. Download a jar from the [latest release](https://github.com/Adrian1337afk/qtiers/releases/latest). The easiest is `qtiers-1.6.5_1.21-26.4.jar`, which works on every version from 1.21 to 26.4 and loads the right build by itself. There is also one jar per version:
+2. Download a jar from the [latest release](https://github.com/Adrian1337afk/qtiers/releases/latest). The easiest is `qtiers-1.6.6_1.21-26.4.jar`, which works on every version from 1.21 to 26.4 and loads the right build by itself. There is also one jar per version:
 
    | Minecraft | Jar |
    |---|---|
-   | 1.21 – 1.21.1 | `qtiers-1.6.5+1.21.1.jar` |
-   | 1.21.2 – 1.21.3 | `qtiers-1.6.5+1.21.3.jar` |
-   | 1.21.4 | `qtiers-1.6.5+1.21.4.jar` |
-   | 1.21.5 | `qtiers-1.6.5+1.21.5.jar` |
-   | 1.21.6 – 1.21.8 | `qtiers-1.6.5+1.21.8.jar` |
-   | 1.21.9 – 1.21.10 | `qtiers-1.6.5+1.21.10.jar` |
-   | 1.21.11 | `qtiers-1.6.5+1.21.11.jar` |
-   | 26.1 – 26.1.2 | `qtiers-1.6.5+26.1.jar` |
-   | 26.2 | `qtiers-1.6.5+26.2.jar` |
-   | 26.3 | `qtiers-1.6.5+26.3.jar` |
-   | 26.4 | `qtiers-1.6.5+26.4.jar` |
+   | 1.21 – 1.21.1 | `qtiers-1.6.6+1.21.1.jar` |
+   | 1.21.2 – 1.21.3 | `qtiers-1.6.6+1.21.3.jar` |
+   | 1.21.4 | `qtiers-1.6.6+1.21.4.jar` |
+   | 1.21.5 | `qtiers-1.6.6+1.21.5.jar` |
+   | 1.21.6 – 1.21.8 | `qtiers-1.6.6+1.21.8.jar` |
+   | 1.21.9 – 1.21.10 | `qtiers-1.6.6+1.21.10.jar` |
+   | 1.21.11 | `qtiers-1.6.6+1.21.11.jar` |
+   | 26.1 – 26.1.2 | `qtiers-1.6.6+26.1.jar` |
+   | 26.2 | `qtiers-1.6.6+26.2.jar` |
+   | 26.3 | `qtiers-1.6.6+26.3.jar` |
+   | 26.4 | `qtiers-1.6.6+26.4.jar` |
 
 3. Put it and [Fabric API](https://modrinth.com/mod/fabric-api) in `.minecraft/mods`.
 4. Optional: add [Mod Menu](https://modrinth.com/mod/modmenu) to open the settings from the mod list.

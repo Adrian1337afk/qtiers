@@ -165,8 +165,8 @@ final class TierParsers {
 
     private static final Pattern MINEMEN_TITLE = Pattern.compile("<title>\\s*([A-Za-z0-9_]{1,16}) - Modern Practice");
     private static final Pattern MINEMEN_CARD = Pattern.compile("class=\"practice-kit-card\" href=\"[^\"]*/practice/modern/([a-z0-9_]+)\"");
-    private static final Pattern MINEMEN_TIER = Pattern.compile("practice-ranked-title\"[^>]*>(?:<i[^>]*></i>)?<span>([A-Z0-9]+)</span>");
-    private static final Pattern MINEMEN_RATING = Pattern.compile("<span>([0-9,]+) RATING</span>");
+    private static final Pattern MINEMEN_TIER = Pattern.compile("practice-ranked-title\"[^>]*>(?:<[^>]*>|\\s)*([A-Z0-9]+)");
+    private static final Pattern MINEMEN_RATING = Pattern.compile("<span>([0-9,]+) (?:ELO|RATING)</span>");
     /** Minemen ladder ids (from the card links) that have tiers, mapped to QTiers' gamemode ids. */
     private static final Map<String, String> MINEMEN_MODES = Map.ofEntries(
             Map.entry("spear", "spear_mace"),
@@ -174,7 +174,7 @@ final class TierParsers {
             Map.entry("sword", "sword"),
             Map.entry("macefight", "mace"),
             Map.entry("crystal_netherrite", "crystal"),
-            Map.entry("cart", "cart"),
+            Map.entry("xbowcart", "cart"), // the site also has an unranked "cart" ladder
             Map.entry("uhc", "uhc"),
             Map.entry("potion_netherrite", "netherite_pot"),
             Map.entry("smp", "smp"),
@@ -196,7 +196,8 @@ final class TierParsers {
             String ladder = card.group(1);
             int start = card.end();
             more = card.find();
-            String html = body.substring(start, more ? card.start() : body.length());
+            String html = body.substring(start, more ? card.start() : body.length())
+                    .split("</a>", 2)[0]; // the page goes on after the last card, with an overall tier that is not its own
             String mode = MINEMEN_MODES.get(ladder);
             Matcher tier = MINEMEN_TIER.matcher(html);
             if (mode == null || !tier.find()) continue;
