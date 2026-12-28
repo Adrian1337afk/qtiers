@@ -83,7 +83,8 @@ public class QTiersLobbyScreen extends QTiersListScreen {
         TierSource[] sources = TierSource.values();
         for (int i = 0; i < sources.length; i++) {
             TierSource s = sources[i];
-            drawClipped(context, Component.literal(s.displayName).withStyle(st -> st.withColor(s.color)), x + NAME_W + i * col, y, col - 4, textColor());
+            String label = Ui.width(Component.literal(s.displayName)) > col - 4 ? s.shortName : s.displayName;
+            drawClipped(context, Component.literal(label).withStyle(st -> st.withColor(s.color)), x + NAME_W + i * col, y, col - 4, textColor());
         }
     }
 

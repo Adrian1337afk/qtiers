@@ -42,7 +42,7 @@ public final class QTiersConfig {
     public boolean showInNametags = true;
     public boolean showInTabList = true;
     public boolean showIcons = true;
-    /** Adds a small site tag (PVP / SUB / MC / HQ / TMC) in front of each tier. */
+    /** Adds a small site tag (PVP / SUB / MC / HQ) in front of each tier. */
     public boolean showSiteLabel = false;
     /** Separator next to the name takes the tier's color instead of gray (like Tiers' dynamic separator). */
     public boolean coloredSeparator = false;
@@ -82,6 +82,12 @@ public final class QTiersConfig {
     public boolean tierBrackets = false;
     /** How far nametags are raised above vanilla's spot, in blocks. */
     public double nametagHeight = 0.2;
+    /** When on, nametag backgrounds use {@link #nametagOpacity} instead of the game\'s setting. */
+    public boolean customNametagBackground = false;
+    /** Nametag background opacity in percent; 0 = fully transparent. */
+    public int nametagOpacity = 0;
+    /** Use the original pre-1.6.1 screens. */
+    public boolean classicView = false;
 
     public Map<TierSource, SiteSettings> sites = defaultSites();
 
@@ -92,7 +98,6 @@ public final class QTiersConfig {
         map.put(TierSource.SUBTIERS, new SiteSettings(Position.RIGHT));
         map.put(TierSource.MCPVP, new SiteSettings(Position.RIGHT));
         map.put(TierSource.PVPHQ, new SiteSettings(Position.RIGHT));
-        map.put(TierSource.TIERMC, new SiteSettings(Position.RIGHT));
         map.put(TierSource.MINEMEN, new SiteSettings(Position.RIGHT));
         return map;
     }
@@ -128,6 +133,7 @@ public final class QTiersConfig {
         hudBackground &= 0xFFFFFF;
         cornerRadius = Math.max(0, Math.min(6, cornerRadius));
         hudOpacity = Math.max(0, Math.min(100, hudOpacity));
+        nametagOpacity = Math.max(0, Math.min(100, nametagOpacity));
         hudScale = Double.isFinite(hudScale) ? Math.max(0.5, Math.min(2.0, hudScale)) : 1.0;
         nametagHeight = Double.isFinite(nametagHeight) ? Math.max(0, Math.min(1.0, nametagHeight)) : 0.2;
         Map<TierSource, SiteSettings> defaults = defaultSites();

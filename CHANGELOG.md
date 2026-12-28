@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.7.0 (2026-12-28)
+
+### Added
+- **Nametag transparency:** set how see-through the nametag background is, from 0% (no box) to 100% (solid black).
+- **Nametag editor:** your own tag drawn large. Click a part of it to change it. Open it from the Nametags settings page.
+- **Classic view:** a button on the profile brings back the original profile screen, and "New style" switches to the new one.
+
+### Changed
+- **New look** for every QTiers screen, with smooth fonts and rounded shapes that stay sharp at any GUI scale.
+- `/qtiers` always opens the General page.
+- The one jar for every version now covers 1.21 to 26.4.1.
+
+### Removed
+- **TierMC.**
+
+### Fixed
+- **Minecraft 26.3 and 26.4:** left clicks on settings, list rows and the opponent HUD box did nothing.
+- **Reset theme** brings back the lime accent color, not the old blue.
+
 ## 1.6.6 (2026-12-12)
 
 ### Fixed

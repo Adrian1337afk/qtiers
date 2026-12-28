@@ -20,7 +20,7 @@ final class Leaderboards {
     private Leaderboards() {}
 
     static final String OVERALL = "overall";
-    static final List<TierSource> SITES = List.of(TierSource.MCTIERS, TierSource.PVPTIERS, TierSource.SUBTIERS, TierSource.TIERMC,
+    static final List<TierSource> SITES = List.of(TierSource.MCTIERS, TierSource.PVPTIERS, TierSource.SUBTIERS,
             TierSource.MINEMEN);
     private static final int PER_TIER = 25;
 
@@ -34,7 +34,6 @@ final class Leaderboards {
             case PVPTIERS -> "https://pvptiers.com/api/tier/" + mode + "?count=" + (overall ? 100 : PER_TIER) + "&from=0";
             case MCTIERS -> "https://mctiers.net/api/v2/mode/" + mode + "?count=" + (overall ? 50 : PER_TIER) + "&from=0";
             case SUBTIERS -> "https://subtiers.net/api/v2/mode/" + mode + "?count=" + (overall ? 50 : PER_TIER) + "&from=0";
-            case TIERMC -> "https://tiermc.com/api/v2/mode/" + mode + "?count=" + (overall ? 50 : PER_TIER) + "&from=0";
             default -> throw new IllegalArgumentException(site + " has no leaderboard");
         };
         return TierApi.fetchString(url).thenApply(body -> {
@@ -58,8 +57,8 @@ final class Leaderboards {
 
     /**
      * One gamemode, grouped by tier. PvPTiers sends [[tier 1 players], [tier 2 players], ...];
-     * SubTiers and TierMC send {"1": [...], "2": [...]}. Each player has either a tier code
-     * ("HT2", TierMC) or a tier number plus pos 0 = High / 1 = Low.
+     * SubTiers sends {"1": [...], "2": [...]}. Each player has either a tier code
+     * ("HT2") or a tier number plus pos 0 = High / 1 = Low.
      */
     private static List<Row> parseMode(JsonElement json, String mode) {
         List<Row> rows = new ArrayList<>();

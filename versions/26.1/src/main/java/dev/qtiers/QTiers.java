@@ -62,7 +62,6 @@ public class QTiers implements ClientModInitializer {
         CYCLE_KEYS.put(TierSource.SUBTIERS, key("cycle_subtiers", GLFW.GLFW_KEY_UNKNOWN));
         CYCLE_KEYS.put(TierSource.MCPVP, key("cycle_mcpvp", GLFW.GLFW_KEY_UNKNOWN));
         CYCLE_KEYS.put(TierSource.PVPHQ, key("cycle_pvphq", GLFW.GLFW_KEY_UNKNOWN));
-        CYCLE_KEYS.put(TierSource.TIERMC, key("cycle_tiermc", GLFW.GLFW_KEY_UNKNOWN));
         CYCLE_KEYS.put(TierSource.MINEMEN, key("cycle_minemen", GLFW.GLFW_KEY_UNKNOWN));
         toggleKey = key("toggle", GLFW.GLFW_KEY_UNKNOWN);
         nearestKey = key("nearest", GLFW.GLFW_KEY_H);
@@ -80,11 +79,11 @@ public class QTiers implements ClientModInitializer {
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
                 dispatcher.register(literal("qtiers")
                         .executes(ctx -> {
-                            pendingScreen = () -> new QTiersConfigScreen(null);
+                            pendingScreen = () -> Screens.settings(null);
                             return 1;
                         })
                         .then(literal("settings").executes(ctx -> {
-                            pendingScreen = () -> new QTiersConfigScreen(null);
+                            pendingScreen = () -> Screens.settings(null);
                             return 1;
                         }))
                         .then(literal("debug").executes(ctx -> {
@@ -120,7 +119,7 @@ public class QTiers implements ClientModInitializer {
                                 .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(onlinePlayerNames(), builder))
                                 .executes(ctx -> {
                                     String name = StringArgumentType.getString(ctx, "player");
-                                    pendingScreen = () -> new QTiersProfileScreen(name);
+                                    pendingScreen = () -> Screens.profile(name, null);
                                     return 1;
                                 }))));
     }
@@ -164,7 +163,7 @@ public class QTiers implements ClientModInitializer {
                             : Component.literal("disabled").withStyle(ChatFormatting.RED)), false);
         }
         while (configKey.consumeClick()) {
-            client.setScreen(new QTiersConfigScreen(null));
+            client.setScreen(Screens.settings(null));
         }
         while (lobbyKey.consumeClick()) {
             client.setScreen(new QTiersLobbyScreen(null));
@@ -180,7 +179,7 @@ public class QTiers implements ClientModInitializer {
             if (nearest == null) {
                 client.gui.setOverlayMessage(Component.literal("No players nearby").withStyle(ChatFormatting.GRAY), false);
             } else {
-                client.setScreen(new QTiersProfileScreen(nearest.getGameProfile().name()));
+                client.setScreen(Screens.profile(nearest.getGameProfile().name(), null));
             }
         }
     }

@@ -97,7 +97,7 @@ public class QTiersLeaderboardScreen extends QTiersListScreen {
         }
         drawClipped(context, Component.literal(row.name()), nameX, y, width - (nameX - x) - 60, hovered ? hoverColor() : textColor());
         if (!row.extra().isEmpty()) {
-            int w = font.width(row.extra());
+            int w = Ui.width(Component.literal(row.extra()));
             Ui.text(context, Component.literal(row.extra()), x + width - w - 4, y, dimColor());
         }
     }

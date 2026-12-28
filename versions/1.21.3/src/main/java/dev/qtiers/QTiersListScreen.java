@@ -5,6 +5,7 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
 import org.jetbrains.annotations.Nullable;
+import org.lwjgl.glfw.GLFW;
 
 /**
  * Base for the scrolling list screens (online players, leaderboards, compare): a title, an
@@ -81,20 +82,22 @@ abstract class QTiersListScreen extends Screen {
 
     @Override
     public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
-        // 1.21.4's Screen.render draws the background over our window; it's drawn first in render() instead
+        // Screen.render draws the background over our panel in this version; it's drawn first in render() instead
     }
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         super.renderBackground(context, mouseX, mouseY, deltaTicks);
+        Theme.smooth = true;
         Theme.Palette p = Theme.palette();
         int x = listX(), w = listWidth(), top = listTop(), bottom = listBottom();
         Ui.window(context, x - 10, 4, w + 20, height - 8, title);
         super.render(context, mouseX, mouseY, deltaTicks);
         renderHeader(context, x, top - 12, w);
-        Ui.rect(context, x - 3, top - 3, w + 6, bottom - top + 6, Theme.radius(), p.card());
+        context.fill(x - 2, top - 2, x + w + 2, top - 1, p.border());
         if (rowCount() == 0) {
             Ui.centered(context, emptyText(), width / 2, top + 10, p.textDim());
+            Theme.smooth = false;
             return;
         }
         scroll = Math.max(0, Math.min(scroll, maxScroll()));
@@ -115,6 +118,7 @@ abstract class QTiersListScreen extends Screen {
             int thumbY = top + (int) ((track - thumb) * scroll / maxScroll());
             Ui.rect(context, x + w + 4, thumbY, 3, thumb, 1, p.textMuted());
         }
+        Theme.smooth = false;
     }
 
     @Override
@@ -127,7 +131,7 @@ abstract class QTiersListScreen extends Screen {
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (super.mouseClicked(mouseX, mouseY, button)) return true;
         int x = listX(), w = listWidth(), top = listTop(), bottom = listBottom();
-        if (button == 0 && mouseX >= x && mouseX < x + w && mouseY >= top && mouseY < bottom) {
+        if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT && mouseX >= x && mouseX < x + w && mouseY >= top && mouseY < bottom) {
             int index = (int) ((mouseY - top + scroll) / ROW_H);
             if (index >= 0 && index < rowCount()) return rowClicked(index);
         }
@@ -136,7 +140,7 @@ abstract class QTiersListScreen extends Screen {
 
     /** Opens a player's profile on top of this list. */
     protected void openProfile(String name) {
-        MinecraftClient.getInstance().setScreen(new QTiersProfileScreen(name, this));
+        MinecraftClient.getInstance().setScreen(Screens.profile(name, this));
     }
 
     /** Draws text cut to fit {@code maxWidth}, so long names don't run into the next column. */

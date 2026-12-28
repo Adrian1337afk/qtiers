@@ -5,7 +5,6 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.ChatFormatting;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
@@ -50,15 +49,22 @@ public class QTiersHudEditScreen extends Screen {
     public void extractRenderState(GuiGraphicsExtractor context) {
         int mouseX = context.mouseX(), mouseY = context.mouseY();
         float deltaTicks = context.partialTicks();
+        Theme.smooth = true;
         super.extractRenderState(context);
+        // The HUD itself is drawn as it looks in game
+        Theme.smooth = false;
         OpponentHud.Box box = previewBox();
         int[] pos = OpponentHud.position(box, width, height);
         OpponentHud.draw(context, box, pos[0], pos[1]);
         boolean hover = dragging || inside(box, pos, mouseX, mouseY);
         Ui.outline(context, pos[0] - 2, pos[1] - 2, OpponentHud.scaledWidth(box) + 4, OpponentHud.scaledHeight(box) + 4,
                 Theme.radius() + 2, hover ? Theme.accent() : 0x80FFFFFF);
-        context.centeredText(font, Component.literal("Drag the box to move the opponent HUD").withStyle(ChatFormatting.GRAY),
-                width / 2, height - 42, 0xFFFFFFFF);
+        Theme.smooth = true;
+        Component hint = Component.literal("Drag the box to move the opponent HUD");
+        int hintW = Ui.width(hint) + 16;
+        Ui.rect(context, (width - hintW) / 2, height - 47, hintW, 16, 8, Theme.palette().panel());
+        Ui.centered(context, hint, width / 2, height - 43, Theme.palette().text());
+        Theme.smooth = false;
     }
 
     private static boolean inside(OpponentHud.Box box, int[] pos, double mx, double my) {
@@ -70,7 +76,7 @@ public class QTiersHudEditScreen extends Screen {
         if (super.mouseClicked(click, doubled)) return true;
         OpponentHud.Box box = previewBox();
         int[] pos = OpponentHud.position(box, width, height);
-        if (click.button() == 0 && inside(box, pos, click.x(), click.y())) {
+        if (click.isLeftMouse() && inside(box, pos, click.x(), click.y())) {
             dragging = true;
             grabX = click.x() - pos[0];
             grabY = click.y() - pos[1];

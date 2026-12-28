@@ -17,6 +17,13 @@ public final class Theme {
             0xF5F3F4F6, 0xF5E6E8EC, 0xFFFFFFFF, 0xFFEEF0F3, 0xFFD5D8DE, 0xFFC9CDD4,
             0xFF16181D, 0xFF505662, 0xFF8A909B);
 
+    /** Set while a screen with the smooth look is drawing; other screens keep the palettes above. */
+    public static boolean smooth;
+
+    private static final Palette SMOOTH_DARK = new Palette(
+            0xF60D100C, 0xF60D100C, 0xFF1B201A, 0xFF161B14, 0xFF2C3228, 0xFF2A3026,
+            0xFFF0F4E8, 0xFFC8CCC2, 0xFF8C9486);
+
     /** Accent presets offered in the settings. */
     public static final int[] ACCENTS = {
             0xC8FF3D, 0x4F8CFF, 0x8B5CF6, 0xEC4899, 0xEF4444, 0xF97316,
@@ -30,7 +37,7 @@ public final class Theme {
         return switch (QTiersConfig.get().uiStyle) {
             case MIDNIGHT -> MIDNIGHT;
             case LIGHT -> LIGHT;
-            default -> DARK;
+            default -> smooth ? SMOOTH_DARK : DARK;
         };
     }
 

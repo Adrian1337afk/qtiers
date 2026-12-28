@@ -24,12 +24,18 @@ public class QTest implements ClientModInitializer {
     /** run/qtest-readme exists: take the README screenshots (name, command, settings page) at 1600x900 instead. */
     private static final boolean README = new java.io.File("qtest-readme").exists();
     private static final List<String[]> README_SHOTS = List.of(
-            new String[]{"settings", "qtiers", "GENERAL"}, new String[]{"tiers", "qtiers", "TIERS"},
-            new String[]{"nametags", "qtiers", "NAMETAGS"}, new String[]{"hud-settings", "qtiers", "HUD"},
-            new String[]{"theme", "qtiers", "THEME"}, new String[]{"profile-screen", "qtiers qdran", null});
-    private static final List<String[]> SHOTS = README ? README_SHOTS : List.of(
-            new String[]{"t2-settings", "qtiers"}, new String[]{"t3-profile", "qtiers qdran"}, new String[]{"t4-top", "qtiers top"});
+            new String[]{"settings", "@QTiersConfigScreen", "GENERAL"}, new String[]{"tiers", "@QTiersConfigScreen", "TIERS"},
+            new String[]{"nametags", "@QTiersConfigScreen", "NAMETAGS"}, new String[]{"hud-settings", "@QTiersConfigScreen", "HUD"},
+            new String[]{"theme", "@QTiersConfigScreen", "THEME"}, new String[]{"profile-screen", "qtiers qdran", null},
+            new String[]{"online-players", "qtiers list", null}, new String[]{"leaderboard", "qtiers top", null},
+            new String[]{"compare", "qtiers compare qdran Reflex50", null},
+            // "@" = no command: open that screen, or show the opponent HUD
+            new String[]{"nametag-editor", "@QTiersTagScreen", null}, new String[]{"move-hud", "@QTiersHudEditScreen", null},
+            new String[]{"opponent-hud", "@", null});
+    private static final List<String[]> SHOTS = README ? README_SHOTS : List.of();
     private int step = 0, ticks = 0, joined = 0;
+    private Clicks clicks;
+    private boolean clicked;
 
     @Override
     public void onInitializeClient() {
@@ -54,8 +60,9 @@ public class QTest implements ClientModInitializer {
                 case 3 -> { if (ticks == 200) { shot(c, "t1-f5"); c.options.setPerspective(Perspective.FIRST_PERSON); next(); } }
                 default -> {
                     int i = step - 4;
+                    if (!README && !clicked) { if (clicks == null) clicks = new Clicks(new YarnGame(c)); clicked = clicks.tick(); ticks = 0; return; }
                     if (i >= SHOTS.size()) { if (ticks == 20) { System.out.println("QTEST DONE"); c.scheduleStop(); } return; }
-                    if (ticks == 1) { if (SHOTS.get(i).length > 2 && SHOTS.get(i)[2] != null) setPage(SHOTS.get(i)[2]); c.player.networkHandler.sendChatCommand(SHOTS.get(i)[1]); }
+                    if (ticks == 1) { run(c, SHOTS.get(i)[1], SHOTS.get(i)[2]); }
                     if (ticks == 200) { shot(c, SHOTS.get(i)[0]); c.setScreen(null); next(); }
                 }
             }
@@ -68,13 +75,10 @@ public class QTest implements ClientModInitializer {
 
     private void next() { step++; ticks = 0; }
 
-    /** Opens the settings screen on that page next time (QTiersConfigScreen.lastPage). */
-    @SuppressWarnings({"unchecked", "rawtypes"})
-    private static void setPage(String page) throws Exception {
-        Class<?> screen = Class.forName("dev.qtiers.QTiersConfigScreen");
-        java.lang.reflect.Field f = screen.getDeclaredField("lastPage");
-        f.setAccessible(true);
-        f.set(null, Enum.valueOf((Class<Enum>) f.getType(), page));
+    private static void run(MinecraftClient c, String command, String page) throws Exception {
+        if (!command.startsWith("@")) c.player.networkHandler.sendChatCommand(command);
+        else if (command.length() > 1) c.setScreen((net.minecraft.client.gui.screen.Screen) (page == null ? Clicks.make(command.substring(1), (Object) null) : Clicks.make(command.substring(1), null, page)));
+        else Class.forName("dev.qtiers.OpponentHud").getMethod("onAttack", net.minecraft.entity.player.PlayerEntity.class).invoke(null, c.player);
     }
 
     /** Moves the game to a non-primary monitor (stacked by pid so 5 parallel games spread out) and hands focus back. */
@@ -99,7 +103,6 @@ public class QTest implements ClientModInitializer {
         return false;
     }
 
-
     private static void openCreateWorld(MinecraftClient c) throws Exception {
         for (Method m : CreateWorldScreen.class.getMethods()) {
             if ((m.getName().equals("show") || m.getName().equals("create")) && m.getParameterCount() == 2) { m.invoke(null, c, null); return; }
@@ -107,7 +110,7 @@ public class QTest implements ClientModInitializer {
         throw new IllegalStateException("no CreateWorldScreen.show/create");
     }
 
-    private static void shot(MinecraftClient c, String name) throws Exception {
+    static void shot(MinecraftClient c, String name) throws Exception {
         for (Method m : ScreenshotRecorder.class.getMethods()) {
             if (!m.getName().equals("saveScreenshot") || m.getParameterTypes()[1] != String.class) continue;
             java.util.function.Consumer<Object> done = t -> {};

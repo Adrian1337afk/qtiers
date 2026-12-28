@@ -13,10 +13,8 @@ import net.minecraft.client.input.KeyInput;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.texture.NativeImageBackedTexture;
 import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 
-import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -34,7 +32,8 @@ public class QTiersProfileScreen extends Screen {
             "https://visage.surgeplay.com/full/384/%s",
             "https://mc-heads.net/body/%s/256");
     private static final AtomicInteger TEXTURE_COUNTER = new AtomicInteger();
-    private static final int SEARCH_W = 110;
+    /** Narrower on small windows, so the buttons keep their labels. */
+    private int SEARCH_W = 110;
 
     private enum SkinState { LOADING, LOADED, FAILED }
 
@@ -120,22 +119,25 @@ public class QTiersProfileScreen extends Screen {
     @Override
     protected void init() {
         int y = height - 32;
+        SEARCH_W = width < 360 ? width / 6 : Math.min(110, width / 5);
         // Bottom-left search box: type a name, press Enter to look that player up
         search = addDrawableChild(Ui.searchField(textRenderer, 12, y, SEARCH_W, search));
 
-        // Buttons stay centred unless that would cover the search box; then they shrink to fit beside it
-        int buttonW = 100;
-        int startX = width / 2 - 154;
         int minX = 12 + SEARCH_W + 6;
-        if (startX < minX) {
-            buttonW = Math.min(100, (width - minX - 10 - 8) / 3);
-            startX = minX;
-        }
-        addDrawableChild(Ui.button(startX, y, buttonW, 20, "NameMC",
+        int buttonW = Math.min(90, (width - minX - 8) / 4 - 4);
+        addDrawableChild(Ui.button(minX, y, buttonW, 20, "NameMC",
                 b -> ConfirmLinkScreen.open(this, "https://namemc.com/profile/" + java.net.URLEncoder.encode(playerId, java.nio.charset.StandardCharsets.UTF_8), true)));
-        addDrawableChild(Ui.primary(startX + buttonW + 4, y, buttonW, 20, Text.translatable("gui.done"), b -> close()));
-        addDrawableChild(Ui.button(startX + 2 * (buttonW + 4), y, buttonW, 20, "Settings",
-                b -> client.setScreen(new QTiersConfigScreen(this))));
+        addDrawableChild(Ui.button(minX + buttonW + 4, y, buttonW, 20, "Settings",
+                b -> client.setScreen(Screens.settings(this))));
+        addDrawableChild(Ui.button(minX + 2 * (buttonW + 4), y, buttonW, 20, buttonW < 70 ? "Classic" : "Classic view", b -> {
+            QTiersConfig.get().classicView = true;
+            QTiersConfig.save();
+            String name = query;
+            Screen back = parent;
+            close();
+            client.setScreen(Screens.profile(name, back));
+        }));
+        addDrawableChild(Ui.primary(minX + 3 * (buttonW + 4), y, buttonW, 20, Text.translatable("gui.done"), b -> close()));
     }
 
     @Override
@@ -144,7 +146,7 @@ public class QTiersProfileScreen extends Screen {
             String name = search.getText();
             Screen back = parent;
             close();
-            client.setScreen(new QTiersProfileScreen(name, back));
+            client.setScreen(Screens.profile(name, back));
             return true;
         }
         return super.keyPressed(input);
@@ -157,25 +159,85 @@ public class QTiersProfileScreen extends Screen {
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
-        Ui.window(context, 4, 4, width - 8, height - 8, Text.literal(displayName));
+        Theme.smooth = true;
+        Theme.Palette p = Theme.palette();
+        context.fill(0, 0, width, height, p.text() == 0xFF16181D ? 0x60FFFFFF : 0x70000000);
+        Ui.rect(context, 6, 4, width - 12, height - 8, 10, p.panel());
         Ui.searchBox(context, search, 12, height - 32, SEARCH_W);
         super.render(context, mouseX, mouseY, deltaTicks);
+        Ui.text(context, Ui.big(displayName), 16, 14, p.text());
 
-        // Like the Tiers mod: skin on top in the middle, the sites side by side below it
-        int top = 26;
-        int bottom = height - 40;
-        int skinH = Math.max(40, (bottom - top) / 4);
-        renderSkin(context, width / 2 - skinH / 2, top, skinH, skinH);
+        int skinW = Math.max(60, width / 6);
+        renderSkin(context, 10, 40, skinW, Math.max(20, height - 80));
 
         TierSource[] sources = TierSource.values();
-        int cols = sources.length > 6 ? 4 : Math.min(3, sources.length);
-        int rows = (sources.length + cols - 1) / cols;
-        int gridY = top + skinH + 6;
-        int cellW = (width - 24) / cols;
-        int cellH = (bottom - gridY) / rows;
+        int left = 16 + skinW, cellW = (width - left - 10) / 3, cellH = (height - 74) / 2;
+        Text hovered = null;
         for (int i = 0; i < sources.length; i++) {
-            renderPanel(context, sources[i], 12 + (i % cols) * cellW, gridY + (i / cols) * cellH, cellW, cellH - 4, mouseX, mouseY);
+            Text h = renderSite(context, sources[i], left + i % 3 * cellW, 34 + i / 3 * cellH, cellW - 6, cellH - 4, mouseX, mouseY);
+            if (h != null) hovered = h;
         }
+        if (hovered != null) context.drawTooltip(textRenderer, hovered, mouseX, mouseY);
+        Theme.smooth = false;
+    }
+
+    /** One tier list: color bar, name, rank line, then a row per kit. Returns the tooltip under the mouse. */
+    private Text renderSite(DrawContext context, TierSource source, int x, int y, int w, int h,
+                                 int mouseX, int mouseY) {
+        Theme.Palette p = Theme.palette();
+        Optional<TierProfile> profile = profiles.get(source);
+        Ui.rect(context, x, y + 2, 16, 3, 1, 0xFF000000 | siteColor(source));
+        Ui.text(context, Ui.title(source.displayName), x, y + 8, p.text());
+        String status = failedSites.contains(source) ? "Couldn't load"
+                : profile == null ? "Loading..."
+                : profile.isEmpty() || !profile.get().isRanked() ? "Not ranked" : null;
+        if (status != null) {
+            Ui.text(context, status, x, y + 21, p.textMuted());
+            return null;
+        }
+        String info = profile.get().summary();
+        if (!profile.get().region().isEmpty()) info += " · " + profile.get().region();
+        Ui.clipped(context, Text.literal(info), x, y + 21, w, p.textMuted());
+
+        List<Ranking> kits = new java.util.ArrayList<>(profile.get().rankings().values());
+        kits.sort(java.util.Comparator.comparingInt(QTiersProfileScreen::rung));
+        int rows = Math.max(1, (h - 34) / 10);
+        // Too many kits for one column: more columns without the kit names (hover shows them), "+N" for what still doesn't fit
+        boolean tight = kits.size() > rows;
+        int cols = Math.min(Math.max(1, w / 34), (kits.size() + rows - 1) / rows);
+        int shown = kits.size() > rows * cols ? rows * cols - 1 : kits.size();
+        int pitch = tight ? w / Math.max(1, cols) : w;
+        Text hovered = null;
+        for (int i = 0; i < shown; i++) {
+            Ranking r = kits.get(i);
+            int col = tight ? i / rows : 0, row = tight ? i % rows : i;
+            int rx = x + col * pitch, ry = y + 34 + row * 10;
+            String title = GameModes.get(r.mode()).title();
+            context.drawText(textRenderer, ModeTexts.icon(source, r.mode()), rx, ry, 0xFFFFFFFF, false);
+            int tier = r.retired() ? r.peakTier() : r.tier(), pos = r.retired() ? r.peakPos() : r.pos();
+            Ui.text(context, r.label(), rx + 13, ry, 0xFF000000 | Ranking.tierColor(tier, pos));
+            if (!tight) Ui.clipped(context, Text.literal(title), rx + 42, ry, w - 42, p.text());
+            if (mouseX >= rx && mouseX < rx + pitch && mouseY >= ry - 1 && mouseY < ry + 9) {
+                hovered = Text.literal(title + " · " + r.label()
+                        + (r.hasHigherPeak() ? " · peak " + Ranking.tierLabel(r.peakTier(), r.peakPos()) : ""));
+            }
+        }
+        if (shown < kits.size()) {
+            Ui.text(context, "+" + (kits.size() - shown), x + shown / rows * pitch, y + 34 + shown % rows * 10, p.textMuted());
+        }
+        return hovered;
+    }
+
+    /** Best first; retired players count with their peak tier, as their label says. */
+    private static int rung(Ranking r) {
+        int tier = r.retired() ? r.peakTier() : r.tier();
+        int pos = r.retired() ? r.peakPos() : r.pos();
+        return (tier - 1) * 4 + pos;
+    }
+
+    /** PvPTiers' own red is too close to MCTiers' to tell them apart. */
+    private static int siteColor(TierSource source) {
+        return source == TierSource.PVPTIERS ? 0xF078C8 : source.color;
     }
 
     private void renderSkin(DrawContext context, int x, int y, int w, int h) {
@@ -191,86 +253,6 @@ public class QTiersProfileScreen extends Screen {
                         centerX - drawW / 2, y + (h - drawH) / 2, 0, 0, drawW, drawH, drawW, drawH);
             }
         }
-    }
-
-    /** One site: name, summary line, then a grid of mode icons with the tier (and higher peak) under each. */
-    private void renderPanel(DrawContext context, TierSource source, int x, int y, int w, int h, int mouseX, int mouseY) {
-        Theme.Palette pal = Theme.palette();
-        int cx = x + w / 2;
-        Ui.rect(context, x + 2, y, w - 4, h, Theme.radius(), pal.card());
-        Ui.centered(context, Text.literal(source.displayName).styled(s -> s.withColor(source.color).withBold(true)), cx, y + 4, pal.text());
-
-        Text status = null;
-        int statusColor = pal.textMuted();
-        Optional<TierProfile> profile = profiles.get(source);
-        if (failedSites.contains(source)) {
-            status = Text.literal("Couldn't load");
-            statusColor = 0xFFEF4444;
-        } else if (profile == null) {
-            status = Text.literal("Loading...");
-            statusColor = pal.textDim();
-        } else if (profile.isEmpty() || !profile.get().isRanked()) {
-            status = Text.literal("Not ranked");
-        }
-        if (status != null) {
-            Ui.centered(context, status, cx, y + 16, statusColor);
-            return;
-        }
-
-        TierProfile p = profile.get();
-        String stats = p.summary();
-        // Narrow panels: drop trailing parts like the points total rather than overflow
-        while (textRenderer.getWidth(stats) > w - 10 && stats.contains(" · ")) stats = stats.substring(0, stats.lastIndexOf(" · "));
-        if (!p.region().isEmpty() && textRenderer.getWidth(stats + " · " + p.region()) <= w - 10) stats += " · " + p.region();
-        Ui.centered(context, Text.literal(stats), cx, y + 16, pal.textDim());
-
-        List<Ranking> rankings = p.rankings().values().stream().sorted(Comparator.comparingInt(Ranking::score)).toList();
-        int slotW = 24;
-        int perRow = Math.max(1, Math.min(rankings.size(), (w - 8) / slotW));
-        int gridTop = y + 28;
-        int rowsNeeded = (rankings.size() + perRow - 1) / perRow;
-        // Big icons only when every ranking still fits with them
-        int iconScale = rowsNeeded * 28 <= y + h - gridTop ? 2 : 1;
-        int slotH = 9 * iconScale + 10;
-        int slots = perRow * Math.max(1, (y + h - gridTop) / slotH);
-        int hidden = 0;
-        if (rankings.size() > slots) {
-            // Keep the best; the last slot says how many are left out
-            hidden = rankings.size() - (slots - 1);
-            rankings = rankings.subList(0, slots - 1);
-        }
-        int total = rankings.size() + (hidden > 0 ? 1 : 0);
-
-        Text hovered = null;
-        for (int i = 0; i < total; i++) {
-            int rowCount = Math.min(perRow, total - (i / perRow) * perRow);
-            int sx = cx - rowCount * slotW / 2 + (i % perRow) * slotW;
-            int sy = gridTop + (i / perRow) * slotH;
-            int scx = sx + slotW / 2;
-            int labelY = sy + 9 * iconScale + 1;
-            if (i == rankings.size()) {
-                Ui.centered(context, Text.literal("+" + hidden), scx, labelY, pal.textMuted());
-                break;
-            }
-            Ranking r = rankings.get(i);
-
-            Text icon = ModeTexts.icon(source, r.mode());
-            context.getMatrices().pushMatrix();
-            context.getMatrices().translate(scx - textRenderer.getWidth(icon) * iconScale / 2f, sy);
-            context.getMatrices().scale(iconScale, iconScale);
-            context.drawText(textRenderer, icon, 0, 0, 0xFFFFFFFF, false);
-            context.getMatrices().popMatrix();
-
-            Text label = Text.literal(r.label()).styled(s -> s.withColor(r.color()));
-            // A higher peak gets an arrow here and the full peak in the tooltip
-            if (r.hasHigherPeak()) label = label.copy().append(Text.literal("↑").formatted(Formatting.DARK_GRAY));
-            Ui.centered(context, label, scx, labelY, pal.text());
-            if (mouseX >= sx && mouseX < sx + slotW && mouseY >= sy && mouseY < sy + slotH) {
-                hovered = Text.literal(GameModes.get(r.mode()).title() + (r.hasHigherPeak()
-                        ? " · peak " + Ranking.tierLabel(r.peakTier(), r.peakPos()) : ""));
-            }
-        }
-        if (hovered != null) context.drawTooltip(textRenderer, hovered, mouseX, mouseY);
     }
 
     /** Not removed(): that also fires when NameMC confirm / Settings open on top of this screen. */

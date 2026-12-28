@@ -4,8 +4,8 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
 import org.jetbrains.annotations.Nullable;
+import org.lwjgl.glfw.GLFW;
 
 import java.util.UUID;
 
@@ -45,15 +45,22 @@ public class QTiersHudEditScreen extends Screen {
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
+        Theme.smooth = true;
         super.render(context, mouseX, mouseY, deltaTicks);
+        // The HUD itself is drawn as it looks in game
+        Theme.smooth = false;
         OpponentHud.Box box = previewBox();
         int[] pos = OpponentHud.position(box, width, height);
         OpponentHud.draw(context, box, pos[0], pos[1]);
         boolean hover = dragging || inside(box, pos, mouseX, mouseY);
         Ui.outline(context, pos[0] - 2, pos[1] - 2, OpponentHud.scaledWidth(box) + 4, OpponentHud.scaledHeight(box) + 4,
                 Theme.radius() + 2, hover ? Theme.accent() : 0x80FFFFFF);
-        context.drawCenteredTextWithShadow(textRenderer, Text.literal("Drag the box to move the opponent HUD").formatted(Formatting.GRAY),
-                width / 2, height - 42, 0xFFFFFFFF);
+        Theme.smooth = true;
+        Text hint = Text.literal("Drag the box to move the opponent HUD");
+        int hintW = Ui.width(hint) + 16;
+        Ui.rect(context, (width - hintW) / 2, height - 47, hintW, 16, 8, Theme.palette().panel());
+        Ui.centered(context, hint, width / 2, height - 43, Theme.palette().text());
+        Theme.smooth = false;
     }
 
     private static boolean inside(OpponentHud.Box box, int[] pos, double mx, double my) {
@@ -65,7 +72,7 @@ public class QTiersHudEditScreen extends Screen {
         if (super.mouseClicked(mouseX, mouseY, button)) return true;
         OpponentHud.Box box = previewBox();
         int[] pos = OpponentHud.position(box, width, height);
-        if (button == 0 && inside(box, pos, mouseX, mouseY)) {
+        if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT && inside(box, pos, mouseX, mouseY)) {
             dragging = true;
             grabX = mouseX - pos[0];
             grabY = mouseY - pos[1];

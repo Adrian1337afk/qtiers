@@ -25,10 +25,6 @@ public enum TierSource {
             uuid -> "https://pvphq.com/api/v1/players/" + uuid,
             name -> "https://pvphq.com/api/v1/players/by-name/" + name,
             TierParsers::pvphq),
-    TIERMC("TierMC", "TMC", 0x5EC8E5,
-            uuid -> "https://tiermc.com/api/v2/profile/" + uuid,
-            name -> "https://tiermc.com/api/v2/profile/by-name/" + name,
-            TierParsers::tiermc),
     // Minemen Club pages only take names, so nametag lookups first turn the uuid into a name
     MINEMEN("Minemen", "MMT", 0x3DD6A0,
             null,

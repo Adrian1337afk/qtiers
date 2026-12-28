@@ -84,14 +84,16 @@ abstract class QTiersListScreen extends Screen {
     public void extractRenderState(GuiGraphicsExtractor context) {
         int mouseX = context.mouseX(), mouseY = context.mouseY();
         float deltaTicks = context.partialTicks();
+        Theme.smooth = true;
         Theme.Palette p = Theme.palette();
         int x = listX(), w = listWidth(), top = listTop(), bottom = listBottom();
         Ui.window(context, x - 10, 4, w + 20, height - 8, title);
         super.extractRenderState(context);
         renderHeader(context, x, top - 12, w);
-        Ui.rect(context, x - 3, top - 3, w + 6, bottom - top + 6, Theme.radius(), p.card());
+        context.fill(x - 2, top - 2, x + w + 2, top - 1, p.border());
         if (rowCount() == 0) {
             Ui.centered(context, emptyText(), width / 2, top + 10, p.textDim());
+            Theme.smooth = false;
             return;
         }
         scroll = Math.max(0, Math.min(scroll, maxScroll()));
@@ -112,6 +114,7 @@ abstract class QTiersListScreen extends Screen {
             int thumbY = top + (int) ((track - thumb) * scroll / maxScroll());
             Ui.rect(context, x + w + 4, thumbY, 3, thumb, 1, p.textMuted());
         }
+        Theme.smooth = false;
     }
 
     @Override
@@ -124,7 +127,7 @@ abstract class QTiersListScreen extends Screen {
     public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
         if (super.mouseClicked(click, doubled)) return true;
         int x = listX(), w = listWidth(), top = listTop(), bottom = listBottom();
-        if (click.button() == 0 && click.x() >= x && click.x() < x + w && click.y() >= top && click.y() < bottom) {
+        if (click.isLeftMouse() && click.x() >= x && click.x() < x + w && click.y() >= top && click.y() < bottom) {
             int index = (int) ((click.y() - top + scroll) / ROW_H);
             if (index >= 0 && index < rowCount()) return rowClicked(index);
         }
@@ -133,7 +136,7 @@ abstract class QTiersListScreen extends Screen {
 
     /** Opens a player's profile on top of this list. */
     protected void openProfile(String name) {
-        Minecraft.getInstance().gui.setScreen(new QTiersProfileScreen(name, this));
+        Minecraft.getInstance().gui.setScreen(Screens.profile(name, this));
     }
 
     /** Draws text cut to fit {@code maxWidth}, so long names don't run into the next column. */

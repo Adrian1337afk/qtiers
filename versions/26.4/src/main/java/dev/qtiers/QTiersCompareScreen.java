@@ -92,8 +92,8 @@ public class QTiersCompareScreen extends QTiersListScreen {
 
     @Override
     protected void renderHeader(GuiGraphicsExtractor context, int x, int y, int width) {
-        drawClipped(context, Component.literal(nameA).withStyle(ChatFormatting.BOLD), colA(x, width), y, width / 4 - 4, textColor());
-        drawClipped(context, Component.literal(nameB).withStyle(ChatFormatting.BOLD), colB(x, width), y, width / 4 - 4, textColor());
+        drawClipped(context, Component.literal(nameA), colA(x, width), y, width / 4 - 4, textColor());
+        drawClipped(context, Component.literal(nameB), colB(x, width), y, width / 4 - 4, textColor());
     }
 
     @Override
@@ -107,7 +107,7 @@ public class QTiersCompareScreen extends QTiersListScreen {
         if (row.mode() == null) {
             context.fill(x - 2, y - 2, x + width + 2, y + ROW_H - 2, 0x40000000 | (row.source().color & 0xFFFFFF));
             Ui.text(context, Component.literal(row.source().displayName)
-                    .withStyle(s -> s.withColor(row.source().color).withBold(true)), x + 2, y, textColor());
+                    .withStyle(s -> s.withColor(row.source().color)), x + 2, y, textColor());
             drawClipped(context, row.note(), colA(x, width), y, width / 2 - 4, textColor());
             return;
         }

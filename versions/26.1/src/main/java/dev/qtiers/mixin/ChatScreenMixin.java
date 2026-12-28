@@ -1,7 +1,7 @@
 package dev.qtiers.mixin;
 
 import dev.qtiers.ClickableNames;
-import dev.qtiers.QTiersProfileScreen;
+import dev.qtiers.Screens;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.network.chat.ClickEvent;
@@ -20,7 +20,7 @@ public abstract class ChatScreenMixin {
                 && command.startsWith(ClickableNames.COMMAND_PREFIX)) {
             String name = command.substring(ClickableNames.COMMAND_PREFIX.length()).trim();
             if (name.matches("[A-Za-z0-9_]{3,16}")) {
-                Minecraft.getInstance().setScreen(new QTiersProfileScreen(name));
+                Minecraft.getInstance().setScreen(Screens.profile(name, null));
                 cir.setReturnValue(true);
             }
         }

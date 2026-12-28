@@ -4,7 +4,7 @@
 
 **Every PvP tier list, right next to a player's name.**
 
-QTiers is a Fabric client mod that shows players' tier-list ranks in nametags and in the tab list. It covers seven tier lists at once:
+QTiers is a Fabric client mod that shows players' tier-list ranks in nametags and in the tab list. It covers six tier lists at once:
 
 | Tier list | Label |
 |---|---|
@@ -13,12 +13,11 @@ QTiers is a Fabric client mod that shows players' tier-list ranks in nametags an
 | [SubTiers](https://subtiers.net) | SUB |
 | [MCPVP](https://www.mcpvp.com) | MC |
 | [PVPHQ](https://pvphq.com) | HQ |
-| [TierMC](https://tiermc.com) | TMC |
 | [Minemen Club](https://minemen.club/leaderboards/modern) (modern) | MMT |
 
 It works like TierTagger, but covers every site, and each site keeps its own icons. It runs only on your client, so it works on any server, including ones with custom nametags like mcpvp.club.
 
-**Minecraft versions:** every version from 1.21 to 26.4.
+**Minecraft versions:** every version from 1.21 to 26.4.1.
 
 ![Profile screen for qdran](profile-screen.png)
 
@@ -49,7 +48,7 @@ On the **Opponent HUD** settings page you can change its scale, background, bord
 </p>
 
 ### Player profiles
-`/qtiers <player>` opens a profile with a full-body skin render and every tier, point total, rank and region from all seven sites. Each gamemode shows as its icon with the tier under it; hover it for the gamemode name and peak, plus a button to open the player's NameMC page. To open a profile you can also:
+`/qtiers <player>` opens a profile with a full-body skin render and one block for each of the six sites: rank, points and region, then every kit the player is ranked in with its tier, best first. Hover a kit for its peak tier. **NameMC** opens the player's NameMC page, and **Classic view** switches back to the original profile screen. To open a profile you can also:
 - press **H** for the player nearest to you,
 - click a player's name in chat,
 - type a name into the search box on the profile or settings screen and press Enter.
@@ -60,7 +59,7 @@ On the **Opponent HUD** settings page you can change its scale, background, bord
 ![Online players](docs/online-players.png)
 
 ### Leaderboards
-`/qtiers top` shows the top players of **MCTiers**, **PvPTiers**, **SubTiers** or **TierMC**, overall or for one gamemode, and the top 50 of each **Minemen** Modern ladder with their rating. Click a name to open their profile. PVPHQ and MCPVP have no public leaderboard, so they aren't included.
+`/qtiers top` shows the top players of **MCTiers**, **PvPTiers** or **SubTiers**, overall or for one gamemode, and the top 50 of each **Minemen** Modern ladder with their rating. Click a name to open their profile. PVPHQ and MCPVP have no public leaderboard, so they aren't included.
 
 ![MCTiers overall leaderboard](docs/leaderboard.png)
 
@@ -76,7 +75,7 @@ Open the settings with `/qtiers`, a keybind, or the Configure button in [Mod Men
 |---|---|
 | General | Turn QTiers, nametags, the tab list, your own name in F5 and clickable chat names on or off; refresh tiers; open online players and leaderboards |
 | Tier lists | Each site's position (left, right or off) and gamemode, when to fall back to the highest tier, and whether to show retired tiers |
-| Nametags | Gamemode icons, site labels (MCT / PVP / SUB / MC / HQ / TMC / MMT), bold tiers, `[HT3]` brackets, the separator and its color, and nametag height, with a live preview |
+| Nametags | Gamemode icons, site labels (MCT / PVP / SUB / MC / HQ / MMT), bold tiers, `[HT3]` brackets, the separator and its color, background opacity and nametag height, with a live preview. **Nametag editor** opens your own tag drawn large, where you click a part to change it |
 | Opponent HUD | On or off, position, scale, background opacity, border, accent title, text shadow and gamemode names, with a live preview |
 | Theme | Dark, Midnight or Light style, 10 accent colors and corner roundness |
 
@@ -90,6 +89,8 @@ You can also search for a player from the top of the window.
   <img src="docs/nametags.png" width="49%" alt="Nametags page with a live preview">
   <img src="docs/theme.png" width="49%" alt="Theme page">
 </p>
+
+![Nametag editor](docs/nametag-editor.png)
 
 ## Commands
 | Command | What it does |
@@ -110,27 +111,27 @@ Set them under Options → Controls → QTiers.
 | Open nearest player's profile | H |
 | Open online players | unbound |
 | Open leaderboards | unbound |
-| Cycle the MCTiers / PvPTiers / SubTiers / MCPVP / PVPHQ / TierMC / Minemen gamemode | unbound |
+| Cycle the MCTiers / PvPTiers / SubTiers / MCPVP / PVPHQ / Minemen gamemode | unbound |
 | Toggle QTiers | unbound |
 | Open settings | unbound |
 
 ## Install
 1. Install [Fabric Loader](https://fabricmc.net/use/) for your Minecraft version.
-2. Download a jar from the [latest release](https://github.com/Adrian1337afk/qtiers/releases/latest). The easiest is `qtiers-1.6.6_1.21-26.4.jar`, which works on every version from 1.21 to 26.4 and loads the right build by itself. There is also one jar per version:
+2. Download a jar from the [latest release](https://github.com/Adrian1337afk/qtiers/releases/latest). The easiest is `qtiers-1.7.0_1.21-26.4.1.jar`, which works on every version from 1.21 to 26.4.1 and loads the right build by itself. There is also one jar per version:
 
    | Minecraft | Jar |
    |---|---|
-   | 1.21 – 1.21.1 | `qtiers-1.6.6+1.21.1.jar` |
-   | 1.21.2 – 1.21.3 | `qtiers-1.6.6+1.21.3.jar` |
-   | 1.21.4 | `qtiers-1.6.6+1.21.4.jar` |
-   | 1.21.5 | `qtiers-1.6.6+1.21.5.jar` |
-   | 1.21.6 – 1.21.8 | `qtiers-1.6.6+1.21.8.jar` |
-   | 1.21.9 – 1.21.10 | `qtiers-1.6.6+1.21.10.jar` |
-   | 1.21.11 | `qtiers-1.6.6+1.21.11.jar` |
-   | 26.1 – 26.1.2 | `qtiers-1.6.6+26.1.jar` |
-   | 26.2 | `qtiers-1.6.6+26.2.jar` |
-   | 26.3 | `qtiers-1.6.6+26.3.jar` |
-   | 26.4 | `qtiers-1.6.6+26.4.jar` |
+   | 1.21 – 1.21.1 | `qtiers-1.7.0+1.21.1.jar` |
+   | 1.21.2 – 1.21.3 | `qtiers-1.7.0+1.21.3.jar` |
+   | 1.21.4 | `qtiers-1.7.0+1.21.4.jar` |
+   | 1.21.5 | `qtiers-1.7.0+1.21.5.jar` |
+   | 1.21.6 – 1.21.8 | `qtiers-1.7.0+1.21.8.jar` |
+   | 1.21.9 – 1.21.10 | `qtiers-1.7.0+1.21.10.jar` |
+   | 1.21.11 | `qtiers-1.7.0+1.21.11.jar` |
+   | 26.1 – 26.1.2 | `qtiers-1.7.0+26.1.jar` |
+   | 26.2 | `qtiers-1.7.0+26.2.jar` |
+   | 26.3 | `qtiers-1.7.0+26.3.jar` |
+   | 26.4 – 26.4.1 | `qtiers-1.7.0+26.4.jar` |
 
 3. Put it and [Fabric API](https://modrinth.com/mod/fabric-api) in `.minecraft/mods`.
 4. Optional: add [Mod Menu](https://modrinth.com/mod/modmenu) to open the settings from the mod list.
@@ -139,13 +140,13 @@ Set them under Options → Controls → QTiers.
 ```
 gradlew collectJars
 ```
-One jar per Minecraft version ends up in `build/libs/`. `gradlew universalJar` packs them into one jar for 1.21 – 26.4 in `build/universal/`. Shared code (APIs, parsers, config, cache) lives in `common/`; each version's Minecraft-facing code is in `versions/<minecraft>/`.
+One jar per Minecraft version ends up in `build/libs/`. `gradlew universalJar` packs them into one jar for 1.21 – 26.4.1 in `build/universal/`. Shared code (APIs, parsers, config, cache) lives in `common/`; each version's Minecraft-facing code is in `versions/<minecraft>/`.
 
 ## Support
 If you like QTiers, you can support its development on [GoFundMe](https://gofund.me/a3efe3c0c).
 
 ## Credits
-- **Tier data:** the [MCTiers](https://mctiers.net/docs/v2), [PvPTiers](https://pvptiers.com), [SubTiers](https://subtiers.net), [PVPHQ](https://pvphq.com) and [TierMC](https://tiermc.com/api.html) APIs, and public [MCPVP](https://www.mcpvp.com) and [Minemen Club](https://minemen.club) pages (neither has an API).
+- **Tier data:** the [MCTiers](https://mctiers.net/docs/v2), [PvPTiers](https://pvptiers.com), [SubTiers](https://subtiers.net) and [PVPHQ](https://pvphq.com) APIs, and public [MCPVP](https://www.mcpvp.com) and [Minemen Club](https://minemen.club) pages (neither has an API).
 - **Gamemode icons:** each tier list's own website. They belong to those sites.
 - **Tier colors:** mcpvp.com.
 - **Skin renders:** [Visage](https://visage.surgeplay.com), with [mc-heads](https://mc-heads.net) as the fallback.

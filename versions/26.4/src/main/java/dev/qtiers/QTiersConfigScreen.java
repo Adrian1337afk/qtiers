@@ -1,5 +1,6 @@
 package dev.qtiers;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import dev.qtiers.QTiersConfig.HighestMode;
 import dev.qtiers.QTiersConfig.Position;
 import dev.qtiers.QTiersConfig.UiStyle;
@@ -35,24 +36,22 @@ import java.util.function.Supplier;
  */
 public class QTiersConfigScreen extends Screen {
     private static final Identifier LOGO = Identifier.fromNamespaceAndPath(QTiers.MOD_ID, "icon.png");
-    private static final int SIDE_W = 118;
+    /** Narrower on small windows, like the controls below. */
+    private int SIDE_W = 118;
     private static final int TOP_H = 34;
     private static final int GAP = 4;
     private static final int NAV_H = 20;
 
     private enum Page {
-        GENERAL("General", "\uE900"),
-        TIERS("Tier lists", "\uE901"),
-        NAMETAGS("Nametags", "\uE902"),
-        HUD("Opponent HUD", "\uE903"),
-        THEME("Theme", "\uE904");
+        GENERAL("General"),
+        TIERS("Tier lists"),
+        NAMETAGS("Nametags"),
+        HUD("Opponent HUD"),
+        THEME("Theme");
 
         final String title;
-        final String icon;
-
-        Page(String title, String icon) {
+        Page(String title) {
             this.title = title;
-            this.icon = icon;
         }
     }
 
@@ -75,12 +74,19 @@ public class QTiersConfigScreen extends Screen {
         this.parent = parent;
     }
 
+    /** Opens on a given page, by its enum name. */
+    public QTiersConfigScreen(@Nullable Screen parent, String pageName) {
+        this(parent);
+        page = Page.valueOf(pageName);
+    }
+
     @Override
     protected void init() {
         pw = Math.min(width - 16, 500);
         ph = Math.min(height - 16, 310);
         px = (width - pw) / 2;
         py = (height - ph) / 2;
+        SIDE_W = pw < 420 ? 94 : 118;
         int cx = px + SIDE_W;
         int cw = pw - SIDE_W;
         vx = cx + 10;
@@ -88,10 +94,25 @@ public class QTiersConfigScreen extends Screen {
         vw = cw - 20;
         vh = ph - TOP_H - 10;
 
-        int searchW = Math.min(120, cw - 140);
+        // Control sizes follow the content width, so they don't cover the labels in small windows
+        SiteRow.MODE_W = Math.clamp(vw * 34 / 100, 64, 112);
+        SiteRow.POS_W = Math.clamp(vw * 29 / 100, 58, 64);
+        Choice.BOX_W = Math.clamp(vw * 45 / 100, 80, 112);
+        Slider.TRACK_W = Math.clamp(vw / 3, 50, 100);
+        Colors.SPACING = vw < 260 ? 2 : 4;
+        int searchW = searchWidth();
         search = addRenderableWidget(Ui.searchField(font, searchX(searchW), py + 7, searchW, search));
         addRenderableWidget(new Ui.ThemedButton(px + pw - 28, py + 7, 20, 20, ModeTexts.ui("\uE908"), b -> onClose(), false));
         options = build(page);
+    }
+
+    /** What the widest page title leaves over. */
+    private int searchWidth() {
+        boolean smooth = Theme.smooth;
+        Theme.smooth = true;
+        int title = Ui.width(Ui.big(page.title));
+        Theme.smooth = smooth;
+        return Math.clamp(pw - SIDE_W - title - 56, 24, 120);
     }
 
     private int searchX(int searchW) {
@@ -133,9 +154,11 @@ public class QTiersConfigScreen extends Screen {
             }
             case NAMETAGS -> {
                 list.add(new NametagPreview());
+                list.add(new Action("Nametag editor", "Click a part of your own tag to change it", "Open",
+                        () -> minecraft.gui.setScreen(new QTiersTagScreen(this))));
                 list.add(new Header("Content"));
                 list.add(new Toggle("Gamemode icons", "Each site's icon in front of the tier", () -> c.showIcons, v -> c.showIcons = v));
-                list.add(new Toggle("Site labels", "MCT / PVP / SUB / MC / HQ / TMC / MMT before each tier", () -> c.showSiteLabel, v -> c.showSiteLabel = v));
+                list.add(new Toggle("Site labels", "MCT / PVP / SUB / MC / HQ / MMT before each tier", () -> c.showSiteLabel, v -> c.showSiteLabel = v));
                 list.add(new Toggle("Bold tiers", "Draw tier labels in bold", () -> c.boldTiers, v -> c.boldTiers = v));
                 list.add(new Toggle("Brackets", "[HT3] instead of HT3", () -> c.tierBrackets, v -> c.tierBrackets = v));
                 list.add(new Header("Separator"));
@@ -143,6 +166,9 @@ public class QTiersConfigScreen extends Screen {
                         () -> c.separator, v -> c.separator = v, s -> Component.literal(s.isEmpty() ? "None" : s)));
                 list.add(new Toggle("Colored separator", "Separator takes the tier's color", () -> c.coloredSeparator, v -> c.coloredSeparator = v));
                 list.add(new Header("Position"));
+                list.add(new Toggle("Custom background", "Use your own nametag background opacity", () -> c.customNametagBackground, v -> c.customNametagBackground = v));
+                list.add(new Slider("Background opacity", "0% = fully transparent", 0, 100, 5,
+                        () -> c.nametagOpacity, v -> c.nametagOpacity = (int) Math.round(v), v -> Math.round(v) + "%"));
                 list.add(new Slider("Nametag height", "How far tags are raised above the head", 0, 1, 0.05,
                         () -> c.nametagHeight, v -> c.nametagHeight = v, v -> String.format("+%.2f", v)));
             }
@@ -188,9 +214,9 @@ public class QTiersConfigScreen extends Screen {
                         () -> c.accentColor, v -> c.accentColor = v));
                 list.add(new Slider("Corner roundness", "Panels, buttons and the opponent HUD", 0, 6, 1,
                         () -> c.cornerRadius, v -> c.cornerRadius = (int) Math.round(v), v -> String.valueOf(Math.round(v))));
-                list.add(new Action("Reset theme", "Dark style, blue accent", "Reset", () -> {
+                list.add(new Action("Reset theme", "Dark style, lime accent", "Reset", () -> {
                     c.uiStyle = UiStyle.DARK;
-                    c.accentColor = 0x4F8CFF;
+                    c.accentColor = 0xC8FF3D;
                     c.cornerRadius = 4;
                     rebuildLater = true;
                 }));
@@ -208,6 +234,7 @@ public class QTiersConfigScreen extends Screen {
         scroll = scrollTarget = 0;
         dragging = null;
         options = build(next);
+        rebuildLater = true;
     }
 
     // ------------------------------------------------------------------ rendering
@@ -219,26 +246,24 @@ public class QTiersConfigScreen extends Screen {
         Theme.Palette p = Theme.palette();
         int r = Theme.radius() + 2;
 
-        // Window with drop shadow
-        Ui.rect(c, px - 2, py + 1, pw + 4, ph + 4, r + 2, 0x30000000);
-        Ui.rect(c, px, py, pw, ph, r, p.panel());
-        // Sidebar: rounded on the left, square where it meets the content
-        Ui.rect(c, px, py, SIDE_W, ph, r, p.sidebar());
-        c.fill(px + SIDE_W - r, py, px + SIDE_W, py + ph, p.sidebar());
-        c.fill(px + SIDE_W, py, px + SIDE_W + 1, py + ph, p.border());
-        Ui.outline(c, px, py, pw, ph, r, p.border());
+        Theme.smooth = true;
+        p = Theme.palette();
+        // The page names stand on the world; only the content has a panel
+        c.fill(0, 0, width, height, p.text() == 0xFF16181D ? 0x60FFFFFF : 0x70000000);
+        Ui.rect(c, px + SIDE_W, py, pw - SIDE_W, ph, r + 4, p.panel());
 
         renderSidebar(c, mouseX, mouseY);
 
         // Top bar of the content side
-        Ui.text(c, Component.literal(page.title).withStyle(ChatFormatting.BOLD), px + SIDE_W + 12, py + 13, p.text());
-        c.fill(px + SIDE_W + 1, py + TOP_H - 1, px + pw - 1, py + TOP_H, p.border());
-        int searchW = Math.min(120, pw - SIDE_W - 140);
-        Ui.searchBox(c, search, searchX(searchW), py + 7, searchW);
+        Ui.text(c, Ui.big(page.title), px + SIDE_W + 12, py + 13, p.text());
+        int searchW = searchWidth();
+        search.setVisible(searchW >= 50);
+        if (searchW >= 50) Ui.searchBox(c, search, searchX(searchW), py + 7, searchW);
 
         renderOptions(c, mouseX, mouseY);
 
         super.extractRenderState(c);
+        Theme.smooth = false;
         if (rebuildLater) {
             rebuildLater = false;
             rebuildWidgets();
@@ -248,35 +273,28 @@ public class QTiersConfigScreen extends Screen {
     private void renderSidebar(GuiGraphicsExtractor c, int mouseX, int mouseY) {
         Theme.Palette p = Theme.palette();
         c.blit(GuiPipeline.TEXTURED, LOGO, px + 10, py + 8, 0, 0, 20, 20, 20, 20);
-        Ui.text(c, Component.literal("QTiers").withStyle(ChatFormatting.BOLD), px + 35, py + 9, p.text());
+        Ui.text(c, Ui.title("QTiers"), px + 35, py + 7, p.text());
         Ui.text(c, "v" + version(), px + 35, py + 19, p.textMuted());
 
         int y = py + 40;
         for (Page pg : Page.values()) {
-            navItem(c, pg.icon, pg.title, y, pg == page, mouseX, mouseY);
+            navItem(c, pg.title, y, pg == page, true, mouseX, mouseY);
             y += NAV_H + 2;
         }
 
         // Shortcuts to the other QTiers screens at the bottom
         int linksY = py + ph - 8 - 2 * (NAV_H + 2);
-        c.fill(px + 10, linksY - 6, px + SIDE_W - 10, linksY - 5, p.border());
-        navItem(c, "\uE905", "Online players", linksY, false, mouseX, mouseY);
-        navItem(c, "\uE906", "Leaderboards", linksY + NAV_H + 2, false, mouseX, mouseY);
+        navItem(c, "Online players", linksY, false, false, mouseX, mouseY);
+        navItem(c, "Leaderboards", linksY + NAV_H + 2, false, false, mouseX, mouseY);
     }
 
-    private void navItem(GuiGraphicsExtractor c, String icon, String label, int y, boolean selected, int mouseX, int mouseY) {
+    private void navItem(GuiGraphicsExtractor c, String label, int y, boolean selected, boolean title, int mouseX, int mouseY) {
         Theme.Palette p = Theme.palette();
-        int x = px + 6, w = SIDE_W - 12;
-        boolean hovered = in(mouseX, mouseY, x, y, w, NAV_H);
-        if (selected) {
-            Ui.rect(c, x, y, w, NAV_H, Theme.radius(), Theme.alpha(Theme.accent(), 0x38));
-            Ui.rect(c, x, y + 5, 2, NAV_H - 10, 1, Theme.accent());
-        } else if (hovered) {
-            Ui.rect(c, x, y, w, NAV_H, Theme.radius(), p.cardHover());
-        }
-        int color = selected ? Theme.mix(Theme.accent(), p.text(), Theme.light() ? 0.2f : 0.35f) : hovered ? p.text() : p.textDim();
-        Ui.text(c, ModeTexts.ui(icon), x + 8, y + 6, color);
-        Ui.text(c, label, x + 22, y + 6, color);
+        boolean hovered = in(mouseX, mouseY, px + 6, y, SIDE_W - 12, NAV_H);
+        int color = selected || hovered ? p.text() : p.textDim();
+        Component name = title ? Ui.title(label) : Component.literal(label);
+        Ui.text(c, name, px + 10, y + 5, color);
+        if (selected) Ui.rect(c, px + 10, y + 17, 22, 2, 1, Theme.accent());
     }
 
     private static String version() {
@@ -400,7 +418,7 @@ public class QTiersConfigScreen extends Screen {
     public boolean keyPressed(KeyEvent input) {
         if (QTiersProfileScreen.searchEntered(search, input)) {
             QTiersConfig.save();
-            minecraft.gui.setScreen(new QTiersProfileScreen(search.getValue(), this));
+            minecraft.gui.setScreen(Screens.profile(search.getValue(), this));
             return true;
         }
         return super.keyPressed(input);
@@ -418,6 +436,13 @@ public class QTiersConfigScreen extends Screen {
 
     // ------------------------------------------------------------------ options
 
+    /** A row's ground: a thin line above, and a faint fill under the mouse. */
+    private static void row(GuiGraphicsExtractor c, int x, int y, int w, int h, boolean hovered) {
+        Theme.Palette p = Theme.palette();
+        if (hovered) Ui.rect(c, x, y, w, h, Theme.radius(), p.cardHover());
+        c.fill(x, y - 2, x + w, y - 1, p.border());
+    }
+
     /** One row in the content area. */
     private abstract static class Option {
         final String label;
@@ -434,7 +459,7 @@ public class QTiersConfigScreen extends Screen {
 
         void render(GuiGraphicsExtractor c, int x, int y, int w, int h, int mx, int my, boolean hovered) {
             Theme.Palette p = Theme.palette();
-            Ui.rect(c, x, y, w, h, Theme.radius(), hovered ? p.cardHover() : p.card());
+            row(c, x, y, w, h, hovered);
             if (description == null) {
                 Ui.text(c, label, x + 10, y + (h - 8) / 2, p.text());
             } else {
@@ -470,7 +495,7 @@ public class QTiersConfigScreen extends Screen {
 
         @Override
         void render(GuiGraphicsExtractor c, int x, int y, int w, int h, int mx, int my, boolean hovered) {
-            Ui.text(c, Component.literal(label.toUpperCase()).withStyle(ChatFormatting.BOLD), x + 2, y + 5, Theme.accent());
+            Ui.text(c, label, x + 2, y + 4, Theme.accent());
         }
     }
 
@@ -501,7 +526,7 @@ public class QTiersConfigScreen extends Screen {
 
         @Override
         boolean click(double mx, double my, int button, int x, int y, int w, int h) {
-            if (button != 0) return false;
+            if (button != InputConstants.MOUSE_BUTTON_LEFT) return false;
             set.accept(!get.getAsBoolean());
             return true;
         }
@@ -529,22 +554,21 @@ public class QTiersConfigScreen extends Screen {
             Ui.text(c, "‹", x + 5, y + 4, hovered && left ? Theme.accent() : p.textDim());
             Ui.text(c, "›", x + w - 9, y + 4, hovered && !left ? Theme.accent() : p.textDim());
             Component value = name.apply(get.get());
-            var tr = Minecraft.getInstance().font;
-            int tw = Math.min(tr.width(value), w - 26);
+            int tw = Math.min(Ui.width(value), w - 26);
             Ui.clipped(c, value, x + (w - tw) / 2, y + 4, w - 26, p.text());
         }
 
         boolean click(double mx, double my, int button, int x, int y, int w) {
             if (!in(mx, my, x, y, w, 16)) return false;
             int i = Math.max(0, values.indexOf(get.get()));
-            boolean back = button == 1 || mx < x + w / 2.0;
+            boolean back = button == InputConstants.MOUSE_BUTTON_RIGHT || mx < x + w / 2.0;
             set.accept(values.get(Math.floorMod(i + (back ? -1 : 1), values.size())));
             return true;
         }
     }
 
     private static final class Choice<T> extends Option {
-        private static final int BOX_W = 112;
+        private static int BOX_W = 112;
         private final ChoiceBox<T> box;
 
         Choice(String label, @Nullable String description, List<T> values, Supplier<T> get, Consumer<T> set, Function<T, Component> name) {
@@ -570,7 +594,7 @@ public class QTiersConfigScreen extends Screen {
 
     /** One tier list: its position and which gamemode it shows, side by side. */
     private static final class SiteRow extends Option {
-        private static final int POS_W = 64, MODE_W = 112;
+        private static int POS_W = 64, MODE_W = 112;
         private final TierSource source;
         private final ChoiceBox<Position> position;
         private final ChoiceBox<String> mode;
@@ -597,9 +621,11 @@ public class QTiersConfigScreen extends Screen {
         @Override
         void render(GuiGraphicsExtractor c, int x, int y, int w, int h, int mx, int my, boolean hovered) {
             Theme.Palette p = Theme.palette();
-            Ui.rect(c, x, y, w, h, Theme.radius(), hovered ? p.cardHover() : p.card());
+            row(c, x, y, w, h, hovered);
             Ui.rect(c, x + 6, y + 8, 3, h - 16, 1, 0xFF000000 | source.color);
-            Ui.text(c, Component.literal(source.displayName).withStyle(ChatFormatting.BOLD), x + 14, y + (h - 8) / 2, p.text());
+            int room = w - 10 - MODE_W - 4 - POS_W - 18;
+            String label = Ui.width(Component.literal(source.displayName)) > room ? source.shortName : source.displayName;
+            Ui.text(c, label, x + 14, y + (h - 8) / 2, p.text());
             mode.render(c, x + w - 10 - MODE_W, y + 5, MODE_W, mx, my);
             position.render(c, x + w - 10 - MODE_W - 4 - POS_W, y + 5, POS_W, mx, my);
         }
@@ -612,7 +638,7 @@ public class QTiersConfigScreen extends Screen {
     }
 
     private final class Slider extends Option {
-        private static final int TRACK_W = 100;
+        private static int TRACK_W = 100;
         private final double min, max, step;
         private final DoubleSupplier get;
         private final DoubleConsumer set;
@@ -641,13 +667,13 @@ public class QTiersConfigScreen extends Screen {
             double value = get.getAsDouble();
             Ui.slider(c, trackX, y + (h - 12) / 2, TRACK_W, (value - min) / (max - min), dragging == this);
             String text = format.apply(value);
-            Ui.text(c, text, trackX - 8 - font.width(text), y + (h - 8) / 2, Theme.palette().textDim());
+            Ui.text(c, text, trackX - 8 - Ui.width(Component.literal(text)), y + (h - 8) / 2, Theme.palette().textDim());
         }
 
         @Override
         boolean click(double mx, double my, int button, int x, int y, int w, int h) {
             trackX = x + w - 12 - TRACK_W;
-            if (button != 0 || mx < trackX - 6 || mx > trackX + TRACK_W + 6) return false;
+            if (button != InputConstants.MOUSE_BUTTON_LEFT || mx < trackX - 6 || mx > trackX + TRACK_W + 6) return false;
             dragging = this;
             drag(mx);
             return true;
@@ -662,7 +688,7 @@ public class QTiersConfigScreen extends Screen {
     }
 
     private static final class Colors extends Option {
-        private static final int SIZE = 12, SPACING = 4;
+        private static int SIZE = 12, SPACING = 4;
         private final int[] presets;
         private final IntSupplier get;
         private final IntConsumer set;
@@ -736,7 +762,7 @@ public class QTiersConfigScreen extends Screen {
 
         @Override
         boolean click(double mx, double my, int b, int x, int y, int w, int h) {
-            if (b != 0 || !in(mx, my, x + w - 10 - BUTTON_W, y + (h - 16) / 2, BUTTON_W, 16)) return false;
+            if (b != InputConstants.MOUSE_BUTTON_LEFT || !in(mx, my, x + w - 10 - BUTTON_W, y + (h - 16) / 2, BUTTON_W, 16)) return false;
             action.run();
             return true;
         }
@@ -774,7 +800,10 @@ public class QTiersConfigScreen extends Screen {
 
         @Override
         int height() {
+            boolean smooth = Theme.smooth;
+            Theme.smooth = false;
             OpponentHud.Box box = OpponentHud.build(selfId(), selfName());
+            Theme.smooth = smooth;
             return Math.max(40, OpponentHud.scaledHeight(box) + 16);
         }
 
@@ -789,8 +818,11 @@ public class QTiersConfigScreen extends Screen {
                     c.fill(cx, cy, Math.min(cx + 8, x + w - 4), Math.min(cy + 8, y + h - 4), Theme.alpha(p.text(), 0x0C));
                 }
             }
+            boolean smooth = Theme.smooth;
+            Theme.smooth = false;
             OpponentHud.Box box = OpponentHud.build(selfId(), selfName());
             OpponentHud.draw(c, box, x + (w - OpponentHud.scaledWidth(box)) / 2, y + (h - OpponentHud.scaledHeight(box)) / 2);
+            Theme.smooth = smooth;
             c.disableScissor();
         }
     }

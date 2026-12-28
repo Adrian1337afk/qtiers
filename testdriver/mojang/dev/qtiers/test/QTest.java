@@ -12,13 +12,12 @@ import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
 
 
 import java.lang.reflect.Method;
-import java.util.List;
 
 /** Test driver for the jar in run/mods (26.x, Mojang names). Same steps as the yarn driver. */
 public class QTest implements ClientModInitializer {
-    private static final List<String[]> SHOTS = List.of(
-            new String[]{"t2-settings", "qtiers"}, new String[]{"t3-profile", "qtiers qdran"}, new String[]{"t4-top", "qtiers top"});
     private int step = 0, ticks = 0, joined = 0;
+    private Clicks clicks;
+    private boolean clicked;
 
     @Override
     public void onInitializeClient() {
@@ -43,10 +42,8 @@ public class QTest implements ClientModInitializer {
                             if (joined > 61 && c.player != null && screen == null && ticks > 200) { c.options.setCameraType(CameraType.THIRD_PERSON_FRONT); next(); } }
                 case 3 -> { if (ticks == 200) { shot(c, "t1-f5"); c.options.setCameraType(CameraType.FIRST_PERSON); next(); } }
                 default -> {
-                    int i = step - 4;
-                    if (i >= SHOTS.size()) { if (ticks == 20) { System.out.println("QTEST DONE"); c.stop(); } return; }
-                    if (ticks == 1) c.player.connection.sendCommand(SHOTS.get(i)[1]);
-                    if (ticks == 200) { shot(c, SHOTS.get(i)[0]); setScreen(c, null); next(); }
+                    if (!clicked) { if (clicks == null) clicks = new Clicks(new MojangGame(c)); clicked = clicks.tick(); ticks = 0; return; }
+                    if (ticks == 20) { System.out.println("QTEST DONE"); c.stop(); }
                 }
             }
         } catch (Exception e) {
@@ -123,17 +120,17 @@ public class QTest implements ClientModInitializer {
 
 
     // 26.1 keeps the screen on Minecraft; 26.2+ moved it to Gui
-    private static Screen screen(Minecraft c) throws Exception {
+    static Screen screen(Minecraft c) throws Exception {
         try { return (Screen) Minecraft.class.getField("screen").get(c); }
         catch (NoSuchFieldException e) { return (Screen) c.gui.getClass().getMethod("screen").invoke(c.gui); }
     }
 
-    private static void setScreen(Minecraft c, Screen s) throws Exception {
+    static void setScreen(Minecraft c, Screen s) throws Exception {
         try { Minecraft.class.getMethod("setScreen", Screen.class).invoke(c, s); }
         catch (NoSuchMethodException e) { c.gui.getClass().getMethod("setScreen", Screen.class).invoke(c.gui, s); }
     }
 
-    private static void shot(Minecraft c, String name) throws Exception {
+    static void shot(Minecraft c, String name) throws Exception {
         Object target;
         try { target = Minecraft.class.getMethod("getMainRenderTarget").invoke(c); }
         catch (NoSuchMethodException e) { target = c.gameRenderer.getClass().getMethod("mainRenderTarget").invoke(c.gameRenderer); }
